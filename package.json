@@ -2,10 +2,47 @@
   "name": "fitsphere",
   "version": "1.0.0",
   "description": "---",
-  "main": "index.js",
+  "main": "server.js",
+  "type": "module",
   "scripts": {
+    "start": "node server.js",
+    "local": "cross-env APP_ENV=local NODE_ENV=development nodemon server.js",
+    "dev": "cross-env APP_ENV=development NODE_ENV=development nodemon server.js",
+    "prod": "cross-env APP_ENV=production NODE_ENV=production node server.js",
+    "local:build": "cross-env NODE_ENV=local webpack --config webpack.config.js",
+    "dev:build": "cross-env NODE_ENV=development webpack --config webpack.config.js",
+    "prod:build": "cross-env NODE_ENV=production webpack --config webpack.config.js",
+    "deploy": "node ./dist/index.cjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "helmet": "^8.2.0",
+    "morgan": "^1.10.1",
+    "pg": "^8.21.0",
+    "redis": "^5.12.1",
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/preset-env": "^7.29.5",
+    "babel-loader": "^10.1.1",
+    "copy-webpack-plugin": "^14.0.0",
+    "css-loader": "^7.1.4",
+    "dotenv-webpack": "^9.0.0",
+    "ejs-loader": "^0.5.0",
+    "nodemon": "^3.1.14",
+    "remove-files-webpack-plugin": "^1.5.0",
+    "style-loader": "^4.0.0",
+    "webpack": "^5.107.1",
+    "webpack-cli": "^7.0.2",
+    "webpack-node-externals": "^3.0.0"
+  }
 }
