@@ -31,3 +31,22 @@ export const ENV = {
     MAIL_PASSWORD: process.env.MAIL_PASSWORD,
   },
 };
+
+export const DB_TABLES_PREFIX = "fitsphere_";
+// constants/enums.js
+
+export const GENDER = {
+  MALE: "male",
+  FEMALE: "female",
+  TRANSGENDER: "transgender",
+  OTHER: "other",
+};
+export const USER_TYPE = {
+  MANAGEMENT: "management",
+  MEMBER: "member",
+};
+export const SALARY_TYPE = {
+  MONTHLY: "monthly",
+  DAILY: "daily",
+  HOURLY: "hourly",
+};

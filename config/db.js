@@ -1,18 +1,30 @@
-import pkg from "pg";
+import "reflect-metadata";
+import { DataSource } from "typeorm";
+// import pkg from "pg";
 import { ENV } from "./constants.js";
 import { logger } from "../utils/logger/logger.js";
 
-const { Pool } = pkg;
-export const pool = new Pool({
+// const { Pool } = pkg;
+export const AppDataSource = new DataSource({
+  type: "postgres",
   host: ENV.DB.HOST,
   port: ENV.DB.PORT,
-  user: ENV.DB.USER,
+  username: ENV.DB.USER,
   password: ENV.DB.PASSWORD,
   database: ENV.DB.NAME,
+
+  synchronize: true,
+
+  logging: false,
+
+  entities: ["models/*.model.js"],
+
+  migrations: ["database/migrations/*.js"],
 });
+
 export const connectDB = async () => {
   try {
-    await pool.connect();
+    await AppDataSource.initialize();
 
     logger.info("PostgreSQL connected successfully");
   } catch (error) {
@@ -22,33 +34,33 @@ export const connectDB = async () => {
   }
 };
 
-export const executeQuery = async ({
-  query,
-  values = [],
-  readOnly = false,
-}) => {
-  try {
-    const start = Date.now();
+// export const executeQuery = async ({
+//   query,
+//   values = [],
+//   readOnly = false,
+// }) => {
+//   try {
+//     const start = Date.now();
 
-    const result = await pool.query(query, values);
+//     const result = await pool.query(query, values);
 
-    const duration = Date.now() - start;
+//     const duration = Date.now() - start;
 
-    logger.info(`
-DB QUERY EXECUTED
-Duration: ${duration}ms
-ReadOnly: ${readOnly}
-Query: ${query}
-    `);
+//     logger.info(`
+// DB QUERY EXECUTED
+// Duration: ${duration}ms
+// ReadOnly: ${readOnly}
+// Query: ${query}
+//     `);
 
-    return result;
-  } catch (error) {
-    logger.error(`
-DB QUERY FAILED
-Query: ${query}
-Error: ${error.message}
-    `);
+//     return result;
+//   } catch (error) {
+//     logger.error(`
+// DB QUERY FAILED
+// Query: ${query}
+// Error: ${error.message}
+//     `);
 
-    throw error;
-  }
-};
+//     throw error;
+//   }
+// };
