@@ -1,0 +1,223 @@
+<%
+  const field = (f) => include('../../partials/form/field', { f });
+  const steps = [
+    { n: 1, label: 'Personal' },
+    { n: 2, label: 'Contact' },
+    { n: 3, label: 'Health & fitness' },
+    { n: 4, label: 'Membership' },
+    { n: 5, label: 'Review' },
+  ];
+  const STEP_FIELDS = {
+    1: ['firstName','lastName','gender','dob','email','phone'],
+    2: ['addressLine1','addressLine2','city','state','country','pincode','emergencyContactName','emergencyContactPhone'],
+    3: ['fitnessGoal','activityLevel','fitnessLevel','medicalConditions','heightCm','weightKg','bodyFatPercentage','chestCm','waistCm','hipsCm','healthDeclaration'],
+    4: ['planId','trainingTypeId','trainerId','startDate','discount','paymentReceived','notes'],
+    5: ['_form'],
+  };
+  const stepHasError = (n) => STEP_FIELDS[n].some((k) => errors[k]);
+  const planMonths = (days) => Math.max(1, Math.round(days / 30));
+%>
+<div class="fs-page-head">
+  <div>
+    <h1>Onboard member</h1>
+    <p>Create the member's account, record their starting point and sell their first membership.</p>
+  </div>
+  <div class="fs-page-head__actions">
+    <a class="fs-btn fs-btn--ghost fs-btn--sm" href="/admin/members">Cancel</a>
+  </div>
+</div>
+
+<% if (!plans.length || !trainingTypes.length) { %>
+  <div class="fs-alert fs-alert--error" role="alert">
+    <%- include('../../partials/icon', { name: 'alert' }) %>
+    <span>There are no active membership plans or training types yet. <a class="fs-link" href="/admin/plans">Set up plans</a> before onboarding members.</span>
+  </div>
+<% } %>
+
+<form class="fs-card fs-wizard" method="post" action="/admin/members" novalidate
+      data-wizard data-start-step="<%= startStep %>" data-busy="Creating member…">
+
+  <ol class="fs-stepper" aria-label="Onboarding steps">
+    <% steps.forEach(function (s) { %>
+      <li data-step-tab="<%= s.n %>" class="<%= stepHasError(s.n) ? 'has-error' : '' %>">
+        <span class="fs-stepper__num"><%= s.n %></span>
+        <span class="fs-stepper__label"><%= s.label %></span>
+      </li>
+    <% }) %>
+  </ol>
+
+  <% if (errors._form) { %>
+    <div class="fs-step" style="display:block;padding-bottom:0">
+      <div class="fs-alert fs-alert--error" role="alert"><%- include('../../partials/icon', { name: 'alert' }) %><span><%= errors._form %></span></div>
+    </div>
+  <% } %>
+
+  <!-- ============ Step 1: Personal ============ -->
+  <section class="fs-step" data-step="1" aria-labelledby="step1-title">
+    <div class="fs-step__head">
+      <h2 id="step1-title">Personal details</h2>
+      <p>The email and mobile number become the member's login.</p>
+    </div>
+    <div class="fs-form-grid">
+      <%- field({ name: 'firstName', label: 'First name', required: true, attrs: 'autocomplete="off" maxlength="100"' }) %>
+      <%- field({ name: 'lastName', label: 'Last name', attrs: 'maxlength="100"' }) %>
+      <%- field({ name: 'phone', label: 'Mobile number', type: 'tel', required: true, placeholder: '98765 43210', hint: 'Used for OTP login and reminders', attrs: 'inputmode="tel"' }) %>
+      <%- field({ name: 'email', label: 'Email', type: 'email', required: true, placeholder: 'name@example.com', hint: 'Login details are sent here' }) %>
+      <%- field({ name: 'gender', label: 'Gender', type: 'select', options: genders }) %>
+      <%- field({ name: 'dob', label: 'Date of birth', type: 'date', attrs: 'max="' + today + '"' }) %>
+    </div>
+  </section>
+
+  <!-- ============ Step 2: Contact ============ -->
+  <section class="fs-step" data-step="2" aria-labelledby="step2-title">
+    <div class="fs-step__head">
+      <h2 id="step2-title">Address & emergency contact</h2>
+      <p>The emergency contact is called if something happens during a session.</p>
+    </div>
+    <div class="fs-form-grid">
+      <%- field({ name: 'addressLine1', label: 'Address line 1', span: 2 }) %>
+      <%- field({ name: 'addressLine2', label: 'Address line 2', span: 2 }) %>
+      <%- field({ name: 'city', label: 'City' }) %>
+      <%- field({ name: 'state', label: 'State' }) %>
+      <%- field({ name: 'pincode', label: 'Pincode', attrs: 'inputmode="numeric" maxlength="6"' }) %>
+      <%- field({ name: 'country', label: 'Country' }) %>
+    </div>
+    <hr class="fs-divider">
+    <div class="fs-form-grid">
+      <%- field({ name: 'emergencyContactName', label: 'Emergency contact name', placeholder: 'e.g. Ravi (father)' }) %>
+      <%- field({ name: 'emergencyContactPhone', label: 'Emergency contact mobile', type: 'tel', attrs: 'inputmode="tel"' }) %>
+    </div>
+  </section>
+
+  <!-- ============ Step 3: Health & fitness ============ -->
+  <section class="fs-step" data-step="3" aria-labelledby="step3-title">
+    <div class="fs-step__head">
+      <h2 id="step3-title">Health & fitness</h2>
+      <p>Trainers use this to plan safe workouts. Measurements are the starting point for progress tracking.</p>
+    </div>
+    <div class="fs-form-grid fs-form-grid--3">
+      <%- field({ name: 'fitnessGoal', label: 'Main goal', type: 'select', options: fitnessGoals.map(function (g) { return { value: g, label: g }; }) }) %>
+      <%- field({ name: 'fitnessLevel', label: 'Fitness level', type: 'select', options: fitnessLevels }) %>
+      <%- field({ name: 'activityLevel', label: 'Daily activity', type: 'select', options: activityLevels, hint: 'Outside the gym' }) %>
+    </div>
+    <div class="fs-form-grid">
+      <%- field({ name: 'medicalConditions', label: 'Medical conditions, injuries or medication', type: 'textarea', span: 2, rows: 3, placeholder: 'e.g. Lower back pain, asthma (uses inhaler), knee surgery 2023. Leave empty if none.' }) %>
+    </div>
+
+    <p class="fs-section-title">Starting measurements <small>Optional. Height and weight together give BMI.</small></p>
+    <div class="fs-form-grid fs-form-grid--3">
+      <%- field({ name: 'heightCm', label: 'Height', type: 'number', suffix: 'cm', attrs: 'min="50" max="260" step="0.1" inputmode="decimal" data-bmi-height' }) %>
+      <%- field({ name: 'weightKg', label: 'Weight', type: 'number', suffix: 'kg', attrs: 'min="20" max="400" step="0.1" inputmode="decimal" data-bmi-weight' }) %>
+      <div class="fs-field">
+        <span class="fs-label">BMI</span>
+        <div class="fs-input" style="display:flex;align-items:center;background:var(--fs-bg)" data-bmi-output aria-live="polite">—</div>
+      </div>
+      <%- field({ name: 'bodyFatPercentage', label: 'Body fat', type: 'number', suffix: '%', attrs: 'min="2" max="70" step="0.1" inputmode="decimal"' }) %>
+      <%- field({ name: 'chestCm', label: 'Chest', type: 'number', suffix: 'cm', attrs: 'min="30" max="250" step="0.1" inputmode="decimal"' }) %>
+      <%- field({ name: 'waistCm', label: 'Waist', type: 'number', suffix: 'cm', attrs: 'min="30" max="250" step="0.1" inputmode="decimal"' }) %>
+      <%- field({ name: 'hipsCm', label: 'Hips', type: 'number', suffix: 'cm', attrs: 'min="30" max="250" step="0.1" inputmode="decimal"' }) %>
+    </div>
+
+    <div class="fs-form-grid">
+      <%- field({ name: 'healthDeclaration', type: 'checkbox', span: 2, required: true,
+                  label: 'The member confirms the health information above is complete and accurate, and that they are fit to exercise or have medical clearance.' }) %>
+    </div>
+  </section>
+
+  <!-- ============ Step 4: Membership ============ -->
+  <section class="fs-step" data-step="4" aria-labelledby="step4-title">
+    <div class="fs-step__head">
+      <h2 id="step4-title">Membership</h2>
+      <p>Choose the plan and training service. Prices are calculated automatically.</p>
+    </div>
+
+    <fieldset style="border:0;margin:0;padding:0">
+      <legend class="fs-group-label">Membership plan <i class="fs-req">*</i></legend>
+      <div class="fs-choices" data-plan-choices>
+        <% plans.forEach(function (p) { %>
+          <label class="fs-choice">
+            <input type="radio" name="planId" value="<%= p.id %>" required
+                   data-price="<%= p.price %>" data-days="<%= p.durationDays %>" data-name="<%= p.name %>"
+                   <%= String(values.planId) === String(p.id) ? 'checked' : '' %>>
+            <span class="fs-choice__body">
+              <span class="fs-choice__title"><%= p.name %></span>
+              <span class="fs-choice__price"><%= money(p.price) %> <small>/ <%= p.durationDays %> days</small></span>
+              <% const inc = (p.facilities || []).map(function (f) { return f.name; }); %>
+              <span class="fs-choice__meta">
+                <%= inc.length ? inc.slice(0, 4).join(' · ') + (inc.length > 4 ? ' +' + (inc.length - 4) + ' more' : '') : labelize(p.accessLevel) + ' access' %>
+                <% if (p.features && p.features.length) { %><br>★ <%= p.features.slice(0, 2).join(' · ') %><% } %>
+              </span>
+            </span>
+          </label>
+        <% }) %>
+      </div>
+      <% if (errors.planId) { %><p class="fs-field-error fs-group-error"><%= errors.planId %></p><% } %>
+    </fieldset>
+
+    <fieldset style="border:0;margin:0;padding:0">
+      <legend class="fs-group-label">Training type <i class="fs-req">*</i></legend>
+      <div class="fs-choices" data-type-choices>
+        <% trainingTypes.forEach(function (t) { %>
+          <label class="fs-choice">
+            <input type="radio" name="trainingTypeId" value="<%= t.id %>" required
+                   data-fee="<%= t.monthlyFee %>" data-requires="<%= t.requiresTrainer ? 1 : 0 %>"
+                   data-allows="<%= t.allowsTrainer ? 1 : 0 %>" data-name="<%= t.name %>"
+                   <%= String(values.trainingTypeId) === String(t.id) ? 'checked' : '' %>>
+            <span class="fs-choice__body">
+              <span class="fs-choice__title"><%= t.name %></span>
+              <span class="fs-choice__price"><%= Number(t.monthlyFee) > 0 ? '+' + money(t.monthlyFee) : 'Included' %> <% if (Number(t.monthlyFee) > 0) { %><small>/ month</small><% } %></span>
+              <span class="fs-choice__meta"><%= t.description || '' %></span>
+            </span>
+          </label>
+        <% }) %>
+      </div>
+      <% if (errors.trainingTypeId) { %><p class="fs-field-error fs-group-error"><%= errors.trainingTypeId %></p><% } %>
+    </fieldset>
+
+    <div class="fs-form-grid">
+      <%- field({ name: 'trainerId', label: 'Trainer', type: 'select', placeholder: trainers.length ? 'Choose a trainer' : 'No active trainers',
+                  options: trainers.map(function (t) { return { value: t.id, label: t.firstName + ' ' + (t.lastName || '') + (t.specialization ? ' · ' + t.specialization : '') }; }),
+                  wrapAttrs: 'data-trainer-field', hint: 'Required for personal training, optional for general / group' }) %>
+      <%- field({ name: 'startDate', label: 'Start date', type: 'date', required: true, attrs: 'data-start-date' }) %>
+      <%- field({ name: 'discount', label: 'Discount', type: 'number', prefix: '₹', attrs: 'min="0" step="1" inputmode="decimal" data-discount' }) %>
+      <%- field({ name: 'paymentReceived', type: 'checkbox', label: 'Payment received now', hint: 'Leave unticked if the member will pay later' }) %>
+      <%- field({ name: 'notes', label: 'Notes', type: 'textarea', span: 2, rows: 2, placeholder: 'Anything the team should know (offer applied, referral, etc.)' }) %>
+    </div>
+
+    <div class="fs-summary" data-summary>
+      <div class="fs-summary__row"><span>Plan</span><strong data-sum-plan>—</strong></div>
+      <div class="fs-summary__row"><span>Training fee</span><strong data-sum-training>—</strong></div>
+      <div class="fs-summary__row"><span>Discount</span><strong data-sum-discount>—</strong></div>
+      <div class="fs-summary__row"><span>Valid</span><strong data-sum-period>—</strong></div>
+      <div class="fs-summary__total"><span>Total</span><span data-sum-total>—</span></div>
+    </div>
+  </section>
+
+  <!-- ============ Step 5: Review ============ -->
+  <section class="fs-step" data-step="5" aria-labelledby="step5-title">
+    <div class="fs-step__head">
+      <h2 id="step5-title">Review & create</h2>
+      <p>Check the details. Creating the member emails them a temporary password.</p>
+    </div>
+    <div class="fs-review">
+      <% [[1, 'Personal'], [2, 'Contact'], [3, 'Health & fitness'], [4, 'Membership']].forEach(function (b) { %>
+        <div class="fs-review__block">
+          <h3><%= b[1] %> <button type="button" data-goto-step="<%= b[0] %>">Edit</button></h3>
+          <dl class="fs-dl" data-review="<%= b[0] %>"><dt>—</dt><dd></dd></dl>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- Navigation (with JS: one step at a time) -->
+  <div class="fs-form-actions fs-wizard-nav">
+    <button type="button" class="fs-btn fs-btn--ghost fs-spacer" data-wizard-back>Back</button>
+    <span class="fs-muted" data-wizard-progress></span>
+    <button type="button" class="fs-btn fs-btn--primary" data-wizard-next>Continue</button>
+    <button type="submit" class="fs-btn fs-btn--accent" data-wizard-submit>Create member</button>
+  </div>
+  <!-- Without JS: everything is one long form -->
+  <div class="fs-form-actions fs-wizard-nav-nojs">
+    <button type="submit" class="fs-btn fs-btn--accent">Create member</button>
+  </div>
+</form>

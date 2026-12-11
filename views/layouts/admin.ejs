@@ -1,0 +1,23 @@
+<%
+// Management menu. Set soon: false as each module goes live.
+// Items with `roles` are only shown to those roles (routes check again on the server).
+const canManageStaff = ['SUPER_ADMIN', 'ADMIN'].includes(currentUser.role);
+const menu = [
+  { section: 'Overview', items: [
+    { label: 'Dashboard', href: '/admin/dashboard', icon: 'dashboard' },
+    { label: 'Analytics', href: '/admin/analytics', icon: 'chart', soon: true },
+  ]},
+  { section: 'People', items: [
+    { label: 'Members', href: '/admin/members', icon: 'users' },
+    canManageStaff ? { label: 'Staff & Trainers', href: '/admin/staff', icon: 'trainer' } : null,
+    { label: 'Attendance', href: '/admin/attendance', icon: 'calendar', soon: true },
+  ].filter(Boolean)},
+  { section: 'Business', items: [
+    { label: 'Membership Plans', href: '/admin/plans', icon: 'card' },
+    { label: 'Facilities', href: '/admin/facilities', icon: 'building' },
+    { label: 'Payments', href: '/admin/payments', icon: 'wallet', soon: true },
+    { label: 'Notifications', href: '/admin/notifications', icon: 'bell', soon: true },
+    { label: 'Settings', href: '/admin/settings', icon: 'settings', soon: true },
+  ]},
+];
+%><%- include('../partials/shell', { menu, area: 'Management' }) %>

@@ -30,6 +30,7 @@ export const User = new EntitySchema({
       type: "varchar",
       length: 255,
       nullable: false,
+      select: false, // never returned unless explicitly selected
     },
 
     userType: {
@@ -37,6 +38,19 @@ export const User = new EntitySchema({
       type: "enum",
       enum: Object.values(USER_TYPE),
       nullable: false,
+    },
+
+    // true for accounts created with a temporary password
+    mustChangePassword: {
+      name: "must_change_password",
+      type: "boolean",
+      default: false,
+    },
+
+    passwordChangedAt: {
+      name: "password_changed_at",
+      type: "timestamp",
+      nullable: true,
     },
 
     lastLoginAt: {

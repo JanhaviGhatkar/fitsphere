@@ -1,0 +1,64 @@
+<div class="fs-page-head">
+  <div>
+    <h1>Facilities</h1>
+    <p>Everything your gym or sports complex offers. Plans pick from this list.</p>
+  </div>
+  <% if (canManage) { %>
+    <div class="fs-page-head__actions">
+      <a class="fs-btn fs-btn--accent" href="/admin/facilities/new"><%- include('../../partials/icon', { name: 'plus' }) %> Add facility</a>
+    </div>
+  <% } %>
+</div>
+
+<% if (!total) { %>
+  <section class="fs-card">
+    <div class="fs-empty">
+      <div class="fs-empty__icon"><%- include('../../partials/icon', { name: 'building' }) %></div>
+      <h3>No facilities yet</h3>
+      <p>Add your gym floor, sauna, pool, courts and so on, then include them in membership plans.</p>
+      <% if (canManage) { %><p style="margin-top:16px"><a class="fs-btn fs-btn--accent fs-btn--sm" href="/admin/facilities/new">Add facility</a></p><% } %>
+    </div>
+  </section>
+<% } %>
+
+<% groups.forEach(function (g) { const info = FACILITY_CATEGORY_INFO[g.category]; %>
+  <section class="fs-card">
+    <div class="fs-card__head">
+      <div class="fs-facility-group">
+        <span class="fs-stat__icon fs-stat__icon--lime"><%- include('../../partials/icon', { name: info.icon }) %></span>
+        <div><h2><%= info.label %></h2><p><%= g.items.length %> <%= g.items.length === 1 ? 'facility' : 'facilities' %></p></div>
+      </div>
+      <% if (canManage) { %><a class="fs-link" href="/admin/facilities/new?category=<%= g.category %>">Add here</a><% } %>
+    </div>
+    <div class="fs-plan-grid">
+      <% g.items.forEach(function (f) { %>
+        <article class="fs-plan <%= f.isActive ? '' : 'is-inactive' %>">
+          <div class="fs-plan__top">
+            <h3><%= f.name %></h3>
+            <% if (!f.isActive) { %><span class="fs-badge fs-badge--muted">Hidden</span>
+            <% } else if (f.pricingType === 'hourly') { %><span class="fs-badge fs-badge--info"><%= facilityPrice(f) %></span>
+            <% } else { %><span class="fs-badge fs-badge--success">Included</span><% } %>
+          </div>
+          <% if (f.description) { %><p class="fs-muted" style="font-size:13.5px;margin-top:8px"><%= f.description %></p><% } %>
+          <% if ((f.specs && f.specs.length) || f.capacity || f.timings) { %>
+            <dl class="fs-dl fs-dl--compact">
+              <% (f.specs || []).forEach(function (s) { %><dt><%= s.label || 'Detail' %></dt><dd><%= s.value %></dd><% }) %>
+              <% if (f.capacity) { %><dt>Capacity</dt><dd><%= f.capacity %> people</dd><% } %>
+              <% if (f.timings) { %><dt>Timings</dt><dd><%= f.timings %></dd><% } %>
+            </dl>
+          <% } %>
+          <% if (canManage) { %>
+            <div class="fs-plan__actions">
+              <a class="fs-btn fs-btn--ghost fs-btn--sm" href="/admin/facilities/<%= f.id %>/edit">Edit</a>
+              <form method="post" action="/admin/facilities/<%= f.id %>/status">
+                <input type="hidden" name="isActive" value="<%= f.isActive ? 0 : 1 %>">
+                <button class="fs-btn fs-btn--ghost fs-btn--sm" type="submit"
+                  <% if (f.isActive) { %>data-confirm="Hide &quot;<%= f.name %>&quot;? It can't be added to new plans; plans that have it keep it."<% } %>><%= f.isActive ? 'Hide' : 'Show again' %></button>
+              </form>
+            </div>
+          <% } %>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+<% }) %>

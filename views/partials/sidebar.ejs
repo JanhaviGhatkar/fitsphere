@@ -1,0 +1,42 @@
+<%# Expects: menu = [{ section, items: [{ label, href, icon, soon }] }], currentPath, currentUser %>
+<aside class="fs-sidebar" id="fs-sidebar">
+  <%- include('logo', { variant: 'light', href: '/' }) %>
+
+  <nav aria-label="Main">
+    <% menu.forEach(function (group) { %>
+      <div class="fs-nav__section"><%= group.section %></div>
+      <ul class="fs-nav">
+        <% group.items.forEach(function (item) {
+             const active = currentPath && (item.href === currentPath || currentPath.startsWith(item.href + '/')); %>
+          <li>
+            <a href="<%= item.soon ? '#' : item.href %>"
+               class="<%= active ? 'is-active' : '' %> <%= item.soon ? 'is-disabled' : '' %>"
+               <%- active ? 'aria-current="page"' : '' %>
+               <%- item.soon ? 'aria-disabled="true" tabindex="-1"' : '' %>>
+              <%- include('icon', { name: item.icon }) %>
+              <span><%= item.label %></span>
+              <% if (item.soon) { %><span class="fs-soon">Soon</span><% } %>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    <% }) %>
+  </nav>
+
+  <div class="fs-sidebar__user">
+    <span class="fs-avatar"><%= initials(currentUser.name) %></span>
+    <div>
+      <strong><%= currentUser.name || currentUser.email %></strong>
+      <small><%= roleLabel(currentUser.role) %></small>
+    </div>
+    <a class="fs-icon-btn" href="/account/password" aria-label="Change password" title="Change password" style="margin-left:auto">
+      <%- include('icon', { name: 'key' }) %>
+    </a>
+    <form method="post" action="/logout" style="margin-left:0">
+      <button type="submit" class="fs-icon-btn" aria-label="Sign out" title="Sign out">
+        <%- include('icon', { name: 'logout' }) %>
+      </button>
+    </form>
+  </div>
+</aside>
+<div class="fs-overlay" data-nav-toggle></div>

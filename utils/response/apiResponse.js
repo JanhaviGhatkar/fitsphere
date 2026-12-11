@@ -40,7 +40,7 @@ export const paginationResponse = (
   });
 };
 
-class AppError extends Error {
+export class AppError extends Error {
   constructor(message, statusCode = 500) {
     super(message);
 
@@ -49,5 +49,3 @@ class AppError extends Error {
     Error.captureStackTrace(this, this.constructor);
   }
 }
-
-export default AppError;

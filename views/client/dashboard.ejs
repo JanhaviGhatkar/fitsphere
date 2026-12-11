@@ -1,0 +1,84 @@
+<%
+  const firstName = (member && member.firstName) || (currentUser.name || '').split(' ')[0] || 'there';
+  const num = (v, d = 1) => (v === null || v === undefined ? null : Number(v).toFixed(d));
+  const bmiLabel = (b) => !b ? '' : b < 18.5 ? 'Underweight' : b < 25 ? 'Healthy range' : b < 30 ? 'Overweight' : 'Obese range';
+%>
+<div class="fs-banner">
+  <div>
+    <h2>Hi <%= firstName %>, let's keep moving</h2>
+    <p><%= member && member.fitnessGoal ? 'Your goal: ' + member.fitnessGoal : 'Set a fitness goal with your trainer to get personalised guidance.' %></p>
+  </div>
+  <% if (member) { %><span class="fs-pill fs-code"><%= member.memberCode %></span><% } %>
+</div>
+
+<section class="fs-grid fs-grid--4">
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Current weight</span>
+      <span class="fs-stat__icon fs-stat__icon--lime"><%- include('../partials/icon', { name: 'scale' }) %></span>
+    </div>
+    <div class="fs-stat__value"><%= latest ? num(latest.weight) : '—' %> <% if (latest) { %><small>kg</small><% } %></div>
+    <div class="fs-stat__meta">
+      <% if (weightChange !== null) { %>
+        <%= weightChange > 0 ? '+' : '' %><%= weightChange %> kg since last check-in
+      <% } else { %>No previous record to compare<% } %>
+    </div>
+  </article>
+
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">BMI</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'activity' }) %></span>
+    </div>
+    <div class="fs-stat__value"><%= bmi ? num(bmi) : '—' %></div>
+    <div class="fs-stat__meta"><%= bmi ? bmiLabel(Number(bmi)) : 'Needs height and weight' %></div>
+  </article>
+
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Body fat</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'target' }) %></span>
+    </div>
+    <div class="fs-stat__value"><%= latest && latest.bodyFatPercentage ? num(latest.bodyFatPercentage) : '—' %><% if (latest && latest.bodyFatPercentage) { %><small>%</small><% } %></div>
+    <div class="fs-stat__meta">From your latest measurement</div>
+  </article>
+
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Membership</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'card' }) %></span>
+    </div>
+    <div class="fs-stat__value" style="font-size:22px"><%= member && member.isActive ? 'Active' : '—' %></div>
+    <div class="fs-stat__meta">Plan details coming soon</div>
+  </article>
+</section>
+
+<section class="fs-grid fs-grid--main">
+  <article class="fs-card">
+    <div class="fs-card__head">
+      <div>
+        <h2>Today's workout</h2>
+        <p>Assigned by your trainer</p>
+      </div>
+    </div>
+    <div class="fs-empty">
+      <div class="fs-empty__icon"><%- include('../partials/icon', { name: 'dumbbell' }) %></div>
+      <h3>No workout assigned yet</h3>
+      <p>Once your trainer builds your plan, today's exercises, sets and reps will appear here.</p>
+    </div>
+  </article>
+
+  <article class="fs-card">
+    <div class="fs-card__head">
+      <div>
+        <h2>Smart suggestions</h2>
+        <p>Based on your attendance and progress</p>
+      </div>
+    </div>
+    <div class="fs-empty">
+      <div class="fs-empty__icon"><%- include('../partials/icon', { name: 'sparkles' }) %></div>
+      <h3>Building your profile</h3>
+      <p>Log a few check-ins and measurements and we'll start recommending workout and diet adjustments.</p>
+    </div>
+  </article>
+</section>

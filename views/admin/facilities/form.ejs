@@ -1,0 +1,40 @@
+<%
+  const field = (f) => include('../../partials/form/field', { f });
+  const isEdit = Boolean(facility);
+%>
+<p style="margin-bottom:14px"><a class="fs-link" href="/admin/facilities">← All facilities</a></p>
+<div class="fs-page-head">
+  <div>
+    <h1><%= isEdit ? 'Edit facility' : 'Add facility' %></h1>
+    <p>Describe it once here. Each plan then decides whether it's included and on what terms.</p>
+  </div>
+</div>
+
+<form class="fs-card" method="post" action="<%= isEdit ? '/admin/facilities/' + facility.id + '/edit' : '/admin/facilities' %>" novalidate data-busy="Saving…">
+  <div class="fs-card__body">
+    <% if (errors._form) { %>
+      <div class="fs-alert fs-alert--error" role="alert"><%- include('../../partials/icon', { name: 'alert' }) %><span><%= errors._form %></span></div>
+    <% } %>
+
+    <div class="fs-form-grid">
+      <%- field({ name: 'name', label: 'Name', required: true, placeholder: 'e.g. Swimming pool, Badminton court 1, Steam bath' }) %>
+      <%- field({ name: 'category', label: 'Category', type: 'select', required: true,
+                  options: categories.map(function (c) { return { value: c, label: FACILITY_CATEGORY_INFO[c].label }; }) }) %>
+      <%- field({ name: 'pricingType', label: 'How is it charged?', type: 'select', required: true, attrs: 'data-pricing-type',
+                  options: [{ value: 'included', label: 'Included with membership' }, { value: 'hourly', label: 'Booked by the hour' }] }) %>
+      <%- field({ name: 'hourlyRate', label: 'Price per hour', type: 'number', prefix: '₹', required: true, attrs: 'min="0" step="1"', wrapAttrs: 'data-hourly-rate',
+                  hint: 'e.g. ₹400 for a badminton court, ₹1,200 for the cricket turf' }) %>
+      <%- field({ name: 'capacity', label: 'Capacity', type: 'number', suffix: 'people', attrs: 'min="1" step="1"', hint: 'At one time (optional)' }) %>
+      <%- field({ name: 'timings', label: 'Timings', placeholder: 'e.g. 6 AM – 10 PM, closed Mondays 2–4 PM' }) %>
+      <%- field({ name: 'specs', label: 'Details', type: 'textarea', span: 2, rows: 4,
+                  placeholder: 'One per line, as  Label: value\nSize: 25 m × 12 m\nDepth: 3.5 – 6 ft\nWater: Heated, chlorine-free',
+                  hint: 'Size, depth, surface, equipment… one per line as "Label: value"' }) %>
+      <%- field({ name: 'description', label: 'Short description', type: 'textarea', span: 2, rows: 2, placeholder: 'Shown to staff and members' }) %>
+      <%- field({ name: 'isActive', type: 'checkbox', span: 2, label: 'Available (can be added to plans)' }) %>
+    </div>
+  </div>
+  <div class="fs-form-actions">
+    <a class="fs-btn fs-btn--ghost" href="/admin/facilities">Cancel</a>
+    <button class="fs-btn fs-btn--primary" type="submit"><%= isEdit ? 'Save facility' : 'Add facility' %></button>
+  </div>
+</form>

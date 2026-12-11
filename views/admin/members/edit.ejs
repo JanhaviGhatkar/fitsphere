@@ -1,0 +1,58 @@
+<%
+  const field = (f) => include('../../partials/form/field', { f });
+  const name = [member.firstName, member.lastName].filter(Boolean).join(' ');
+%>
+<p style="margin-bottom:14px"><a class="fs-link" href="/admin/members/<%= member.id %>">← Back to <%= name %></a></p>
+
+<div class="fs-page-head">
+  <div>
+    <h1>Edit member</h1>
+    <p><span class="fs-code"><%= member.memberCode %></span> · Changing the email or mobile also changes their login.</p>
+  </div>
+</div>
+
+<form class="fs-card" method="post" action="/admin/members/<%= member.id %>/edit" novalidate data-busy="Saving…">
+  <div class="fs-card__body">
+    <% if (errors._form) { %>
+      <div class="fs-alert fs-alert--error" role="alert"><%- include('../../partials/icon', { name: 'alert' }) %><span><%= errors._form %></span></div>
+    <% } %>
+
+    <p class="fs-section-title">Personal</p>
+    <div class="fs-form-grid">
+      <%- field({ name: 'firstName', label: 'First name', required: true }) %>
+      <%- field({ name: 'lastName', label: 'Last name' }) %>
+      <%- field({ name: 'phone', label: 'Mobile number', type: 'tel', required: true }) %>
+      <%- field({ name: 'email', label: 'Email', type: 'email', required: true }) %>
+      <%- field({ name: 'gender', label: 'Gender', type: 'select', options: genders }) %>
+      <%- field({ name: 'dob', label: 'Date of birth', type: 'date' }) %>
+    </div>
+
+    <hr class="fs-divider">
+    <p class="fs-section-title">Address & emergency contact</p>
+    <div class="fs-form-grid">
+      <%- field({ name: 'addressLine1', label: 'Address line 1', span: 2 }) %>
+      <%- field({ name: 'addressLine2', label: 'Address line 2', span: 2 }) %>
+      <%- field({ name: 'city', label: 'City' }) %>
+      <%- field({ name: 'state', label: 'State' }) %>
+      <%- field({ name: 'pincode', label: 'Pincode' }) %>
+      <%- field({ name: 'country', label: 'Country' }) %>
+      <%- field({ name: 'emergencyContactName', label: 'Emergency contact name' }) %>
+      <%- field({ name: 'emergencyContactPhone', label: 'Emergency contact mobile', type: 'tel' }) %>
+    </div>
+
+    <hr class="fs-divider">
+    <p class="fs-section-title">Health & fitness</p>
+    <div class="fs-form-grid fs-form-grid--3">
+      <%- field({ name: 'fitnessGoal', label: 'Main goal', type: 'select', options: fitnessGoals.map(function (g) { return { value: g, label: g }; }) }) %>
+      <%- field({ name: 'fitnessLevel', label: 'Fitness level', type: 'select', options: fitnessLevels }) %>
+      <%- field({ name: 'activityLevel', label: 'Daily activity', type: 'select', options: activityLevels }) %>
+    </div>
+    <div class="fs-form-grid">
+      <%- field({ name: 'medicalConditions', label: 'Medical conditions, injuries or medication', type: 'textarea', span: 2, rows: 3 }) %>
+    </div>
+  </div>
+  <div class="fs-form-actions">
+    <a class="fs-btn fs-btn--ghost" href="/admin/members/<%= member.id %>">Cancel</a>
+    <button class="fs-btn fs-btn--primary" type="submit">Save changes</button>
+  </div>
+</form>

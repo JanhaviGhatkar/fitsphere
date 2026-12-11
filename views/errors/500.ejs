@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body>
+  <main class="fs-error">
+    <div>
+      <% const code = String(locals.statusCode || 500); %>
+      <div class="fs-error__code"><%= code[0] %><em><%= code[1] %></em><%= code[2] %></div>
+      <h1>Something went wrong</h1>
+      <p><%= locals.message || "We couldn't complete that request. Please try again in a moment." %></p>
+      <a class="fs-btn fs-btn--primary" href="/">
+        <%- include('../partials/icon', { name: 'home' }) %> Back to dashboard
+      </a>
+      <% if (locals.requestId) { %><p class="fs-hint">Reference: <span class="fs-code"><%= requestId %></span></p><% } %>
+      <% if (locals.stack) { %><pre><%= stack %></pre><% } %>
+    </div>
+  </main>
+</body>
+</html>

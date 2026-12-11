@@ -1,0 +1,27 @@
+<%# Shared app shell used by layouts/admin, layouts/trainer and layouts/client.
+    Expects: menu, area, body (+ title, currentUser, currentPath, flash from the request)
+    Optional: scripts = ['/js/onboarding.js'] for page-specific JS %>
+<!doctype html>
+<html lang="en">
+<head>
+  <%- include('head') %>
+</head>
+<body>
+  <div class="fs-app">
+    <%- include('sidebar') %>
+    <div class="fs-main">
+      <%- include('navbar') %>
+      <main class="fs-content">
+        <% if (locals.flash && (flash.success || flash.error)) { %>
+          <div class="fs-flash"><%- include('alerts', { error: flash.error, success: flash.success }) %></div>
+        <% } %>
+        <%- body %>
+      </main>
+      <%- include('footer') %>
+    </div>
+  </div>
+  <script src="/js/app.js"></script>
+  <% (locals.scripts || []).forEach(function (src) { %><script src="<%= src %>"></script>
+  <% }) %>
+</body>
+</html>

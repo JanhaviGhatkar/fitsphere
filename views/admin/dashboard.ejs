@@ -1,0 +1,117 @@
+<%
+  const firstName = (currentUser.name || '').split(' ')[0] || 'there';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const fmt = (n) => Number(n || 0).toLocaleString('en-IN');
+  const date = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+%>
+<div class="fs-page-head">
+  <div>
+    <h1><%= greeting %>, <%= firstName %></h1>
+    <p>Here's what's happening at your gym today.</p>
+  </div>
+  <div class="fs-page-head__actions">
+    <a class="fs-btn fs-btn--accent" href="/admin/members/new"><%- include('../partials/icon', { name: 'userPlus' }) %> Onboard member</a>
+  </div>
+</div>
+
+<section class="fs-grid fs-grid--4" aria-label="Key numbers">
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Active memberships</span>
+      <span class="fs-stat__icon fs-stat__icon--lime"><%- include('../partials/icon', { name: 'users' }) %></span>
+    </div>
+    <div class="fs-stat__value"><%= fmt(stats.activeMemberships) %></div>
+    <div class="fs-stat__meta"><%= fmt(stats.totalMembers) %> members in total</div>
+  </article>
+
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">New this month</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'userPlus' }) %></span>
+    </div>
+    <div class="fs-stat__value"><%= fmt(stats.newThisMonth) %></div>
+    <div class="fs-stat__meta">Joined since the 1st</div>
+  </article>
+
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Expiring in 7 days</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'calendar' }) %></span>
+    </div>
+    <div class="fs-stat__value"><%= fmt(stats.expiringSoon) %></div>
+    <div class="fs-stat__meta"><a class="fs-link" href="/admin/members?status=expiring">See who to call for renewal</a></div>
+  </article>
+
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Sales this month</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'wallet' }) %></span>
+    </div>
+    <div class="fs-stat__value"><%= money(stats.salesThisMonth) %></div>
+    <div class="fs-stat__meta"><%= stats.pendingThisMonth ? money(stats.pendingThisMonth) + ' payment pending' : 'All collected' %></div>
+  </article>
+</section>
+
+<section class="fs-grid fs-grid--main">
+  <article class="fs-card">
+    <div class="fs-card__head">
+      <div>
+        <h2>Recent members</h2>
+        <p>Latest sign-ups across the gym</p>
+      </div>
+    </div>
+
+    <% if (stats.recentMembers.length) { %>
+      <div class="fs-table-wrap">
+        <table class="fs-table">
+          <thead>
+            <tr><th>Member</th><th>Plan</th><th>Joined</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% stats.recentMembers.forEach(function (m) {
+                 const name = [m.firstName, m.lastName].filter(Boolean).join(' '); %>
+              <tr>
+                <td>
+                  <a class="fs-person fs-link-plain" href="/admin/members/<%= m.id %>">
+                    <span class="fs-avatar"><%= initials(name) %></span>
+                    <div><strong><%= name %></strong><small class="fs-code"><%= m.memberCode %></small></div>
+                  </a>
+                </td>
+                <td class="fs-muted"><%= m.membership ? m.membership.plan.name : (m.fitnessGoal || '—') %></td>
+                <td class="fs-muted"><%= date(m.createdAt) %></td>
+                <td>
+                  <% const b = membershipBadge(m.membership, m.isActive); %>
+                  <span class="fs-badge fs-badge--<%= b.tone %>"><%= b.label %></span>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="fs-empty">
+        <div class="fs-empty__icon"><%- include('../partials/icon', { name: 'users' }) %></div>
+        <h3>No members yet</h3>
+        <p>Members you onboard will show up here with their plan and status.</p>
+      </div>
+    <% } %>
+  </article>
+
+  <article class="fs-card">
+    <div class="fs-card__head">
+      <div>
+        <h2>Platform setup</h2>
+        <p>Modules being rolled out</p>
+      </div>
+    </div>
+    <ul class="fs-list">
+      <li><span class="fs-dot fs-dot--done"></span> Accounts &amp; roles <span class="fs-badge fs-badge--success">Live</span></li>
+      <li><span class="fs-dot fs-dot--done"></span> Member onboarding &amp; plans <span class="fs-badge fs-badge--success">Live</span></li>
+      <li><span class="fs-dot fs-dot--next"></span> Attendance check-in <span class="fs-badge fs-badge--warning">Next</span></li>
+      <li><span class="fs-dot fs-dot--next"></span> Payments <span class="fs-badge fs-badge--warning">Next</span></li>
+      <li><span class="fs-dot"></span> Workouts &amp; progress <span class="fs-badge fs-badge--muted">Planned</span></li>
+      <li><span class="fs-dot"></span> Nutrition &amp; AI insights <span class="fs-badge fs-badge--muted">Planned</span></li>
+    </ul>
+  </article>
+</section>

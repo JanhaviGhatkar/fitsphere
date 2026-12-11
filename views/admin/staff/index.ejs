@@ -1,0 +1,76 @@
+<%
+  const base = '/admin/staff';
+  const hasFilters = query.q || query.role || query.status;
+%>
+<div class="fs-page-head">
+  <div>
+    <h1>Staff & Trainers</h1>
+    <p>Everyone who works at the gym and can sign in to <%= appName %>.</p>
+  </div>
+  <% if (canCreate) { %>
+    <div class="fs-page-head__actions">
+      <a class="fs-btn fs-btn--ghost" href="/admin/staff/new?role=TRAINER"><%- include('../../partials/icon', { name: 'trainer' }) %> Add trainer</a>
+      <a class="fs-btn fs-btn--accent" href="/admin/staff/new"><%- include('../../partials/icon', { name: 'userPlus' }) %> Add staff</a>
+    </div>
+  <% } %>
+</div>
+
+<section class="fs-card">
+  <nav class="fs-chips" aria-label="Role">
+    <a class="fs-chip <%= !query.role ? 'is-active' : '' %>" href="<%= pageUrl(base, { q: query.q, status: query.status }) %>">All roles</a>
+    <% allRoles.forEach(function (r) { %>
+      <a class="fs-chip <%= query.role === r ? 'is-active' : '' %>" href="<%= pageUrl(base, { q: query.q, status: query.status }, { role: r }) %>"><%= roleLabel(r) %></a>
+    <% }) %>
+  </nav>
+
+  <form class="fs-toolbar" method="get" action="<%= base %>" role="search">
+    <input type="hidden" name="role" value="<%= query.role || '' %>">
+    <div class="fs-toolbar__search">
+      <%- include('../../partials/icon', { name: 'search' }) %>
+      <input class="fs-input" type="search" name="q" value="<%= query.q || '' %>" placeholder="Search name, phone, email or employee ID" aria-label="Search staff">
+    </div>
+    <select class="fs-input fs-select" name="status" aria-label="Status">
+      <option value="">Any status</option>
+      <option value="active" <%= query.status === 'active' ? 'selected' : '' %>>Active</option>
+      <option value="inactive" <%= query.status === 'inactive' ? 'selected' : '' %>>Deactivated</option>
+    </select>
+    <button class="fs-btn fs-btn--primary fs-btn--sm" type="submit">Apply</button>
+    <% if (hasFilters) { %><a class="fs-link" href="<%= base %>">Clear</a><% } %>
+  </form>
+
+  <% if (result.items.length) { %>
+    <div class="fs-table-wrap">
+      <table class="fs-table">
+        <thead><tr><th>Name</th><th>Role</th><th class="fs-hide-sm">Phone</th><th class="fs-hide-sm">Joined</th><th>Status</th></tr></thead>
+        <tbody>
+          <% result.items.forEach(function (s) { const name = [s.firstName, s.lastName].filter(Boolean).join(' '); %>
+            <tr>
+              <td>
+                <a class="fs-person fs-link-plain" href="/admin/staff/<%= s.id %>">
+                  <span class="fs-avatar"><%= initials(name) %></span>
+                  <div><strong><%= name %></strong><small class="fs-code"><%= s.employeeCode %></small></div>
+                </a>
+              </td>
+              <td><span class="fs-badge <%= s.role.name === 'TRAINER' ? 'fs-badge--lime' : 'fs-badge--muted' %>"><%= roleLabel(s.role.name) %></span>
+                <% if (s.specialization) { %><br><small class="fs-muted"><%= s.specialization %></small><% } %></td>
+              <td class="fs-hide-sm fs-muted"><%= s.phone %></td>
+              <td class="fs-hide-sm fs-muted"><%= fmtDate(s.joiningDate || s.createdAt) %></td>
+              <td>
+                <% if (!s.isActive) { %><span class="fs-badge fs-badge--muted">Deactivated</span>
+                <% } else if (s.user && s.user.mustChangePassword) { %><span class="fs-badge fs-badge--warning">Invited</span>
+                <% } else { %><span class="fs-badge fs-badge--success">Active</span><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <%- include('../../partials/pagination', { result, base, query }) %>
+  <% } else { %>
+    <div class="fs-empty">
+      <div class="fs-empty__icon"><%- include('../../partials/icon', { name: 'trainer' }) %></div>
+      <h3><%= hasFilters ? 'No staff match these filters' : 'No staff yet' %></h3>
+      <p><%= hasFilters ? 'Try a different search.' : 'Add your trainers and front-desk team.' %></p>
+    </div>
+  <% } %>
+</section>

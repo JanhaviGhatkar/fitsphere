@@ -1,0 +1,14 @@
+<%
+const menu = [
+  { section: 'Overview', items: [
+    { label: 'Dashboard', href: '/trainer/dashboard', icon: 'dashboard' },
+  ]},
+  { section: 'Coaching', items: [
+    { label: 'My Clients', href: '/trainer/clients', icon: 'users', soon: true },
+    { label: 'Workout Plans', href: '/trainer/workouts', icon: 'dumbbell', soon: true },
+    { label: 'Diet Plans', href: '/trainer/nutrition', icon: 'apple', soon: true },
+    { label: 'Attendance', href: '/trainer/attendance', icon: 'calendar', soon: true },
+    { label: 'Progress Reports', href: '/trainer/progress', icon: 'trend', soon: true },
+  ]},
+];
+%><%- include('../partials/shell', { menu, area: 'Trainer' }) %>

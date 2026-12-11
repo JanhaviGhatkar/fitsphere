@@ -1,0 +1,64 @@
+<%
+  const field = (f) => include('../../partials/form/field', { f });
+  const isEdit = Boolean(staffMember);
+  const action = isEdit ? '/admin/staff/' + staffMember.id + '/edit' : '/admin/staff';
+  const roleOptions = roles.map(function (r) { return { value: r, label: roleLabel(r) }; });
+  // Editing someone whose role this admin can't assign (shouldn't normally reach here)
+  if (isEdit && values.role && !roles.includes(values.role)) roleOptions.push({ value: values.role, label: roleLabel(values.role) });
+%>
+<p style="margin-bottom:14px"><a class="fs-link" href="<%= isEdit ? '/admin/staff/' + staffMember.id : '/admin/staff' %>">← <%= isEdit ? 'Back to profile' : 'All staff' %></a></p>
+
+<div class="fs-page-head">
+  <div>
+    <h1><%= isEdit ? 'Edit staff' : 'Add staff' %></h1>
+    <p><%= isEdit ? 'Changing the email or mobile also changes their login.' : 'They get an email with a temporary password and set their own on first sign-in.' %></p>
+  </div>
+</div>
+
+<form class="fs-card" method="post" action="<%= action %>" novalidate data-busy="Saving…" data-staff-form>
+  <div class="fs-card__body">
+    <% if (errors._form) { %>
+      <div class="fs-alert fs-alert--error" role="alert"><%- include('../../partials/icon', { name: 'alert' }) %><span><%= errors._form %></span></div>
+    <% } %>
+
+    <p class="fs-section-title">Role & employment</p>
+    <div class="fs-form-grid fs-form-grid--3">
+      <%- field({ name: 'role', label: 'Role', type: 'select', required: true, options: roleOptions, attrs: 'data-role-select' }) %>
+      <%- field({ name: 'joiningDate', label: 'Joining date', type: 'date' }) %>
+      <div></div>
+      <%- field({ name: 'salaryAmount', label: 'Salary', type: 'number', prefix: '₹', attrs: 'min="0" step="1"' }) %>
+      <%- field({ name: 'salaryType', label: 'Paid', type: 'select', options: salaryTypes, placeholder: 'Select…' }) %>
+    </div>
+
+    <hr class="fs-divider">
+    <p class="fs-section-title">Personal & contact</p>
+    <div class="fs-form-grid">
+      <%- field({ name: 'firstName', label: 'First name', required: true }) %>
+      <%- field({ name: 'lastName', label: 'Last name' }) %>
+      <%- field({ name: 'phone', label: 'Mobile number', type: 'tel', required: true, placeholder: '98765 43210' }) %>
+      <%- field({ name: 'email', label: 'Work email', type: 'email', required: true, hint: isEdit ? '' : 'Login details are sent here' }) %>
+      <%- field({ name: 'gender', label: 'Gender', type: 'select', options: genders }) %>
+      <%- field({ name: 'dob', label: 'Date of birth', type: 'date' }) %>
+      <%- field({ name: 'addressLine1', label: 'Address', span: 2 }) %>
+      <%- field({ name: 'city', label: 'City' }) %>
+      <%- field({ name: 'state', label: 'State' }) %>
+      <%- field({ name: 'pincode', label: 'Pincode' }) %>
+      <%- field({ name: 'country', label: 'Country' }) %>
+    </div>
+
+    <div data-trainer-only>
+      <hr class="fs-divider">
+      <p class="fs-section-title">Trainer profile <small>Shown to members when they're assigned a trainer</small></p>
+      <div class="fs-form-grid">
+        <%- field({ name: 'specialization', label: 'Specialization', placeholder: 'e.g. Strength & conditioning, weight loss' }) %>
+        <%- field({ name: 'experienceYears', label: 'Experience', type: 'number', suffix: 'years', attrs: 'min="0" max="60" step="1"' }) %>
+        <%- field({ name: 'certifications', label: 'Certifications', type: 'textarea', rows: 2, span: 2, placeholder: 'e.g. ACE CPT, K11 Diploma, CPR / First aid' }) %>
+        <%- field({ name: 'bio', label: 'Short bio', type: 'textarea', rows: 3, span: 2 }) %>
+      </div>
+    </div>
+  </div>
+  <div class="fs-form-actions">
+    <a class="fs-btn fs-btn--ghost" href="<%= isEdit ? '/admin/staff/' + staffMember.id : '/admin/staff' %>">Cancel</a>
+    <button class="fs-btn fs-btn--primary" type="submit"><%= isEdit ? 'Save changes' : 'Create account' %></button>
+  </div>
+</form>

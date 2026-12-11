@@ -1,0 +1,76 @@
+<%
+  const field = (f) => include('../../partials/form/field', { f });
+  const isEdit = Boolean(plan);
+  const ticked = (id) => values['facility_' + id] === '1' || values['facility_' + id] === 1 || values['facility_' + id] === true;
+  const tickedCount = facilityGroups.reduce((n, g) => n + g.items.filter((f) => ticked(f.id)).length, 0);
+%>
+<p style="margin-bottom:14px"><a class="fs-link" href="/admin/plans">← All plans</a></p>
+<div class="fs-page-head">
+  <div>
+    <h1><%= isEdit ? 'Edit plan' : 'New plan' %></h1>
+    <p><%= isEdit ? 'New prices apply to new sales. Members who already bought this plan keep their price.' : 'Members can be onboarded on this plan as soon as it is on sale.' %></p>
+  </div>
+</div>
+
+<form class="fs-card" method="post" action="<%= isEdit ? '/admin/plans/' + plan.id + '/edit' : '/admin/plans' %>" novalidate data-busy="Saving…">
+  <div class="fs-card__body">
+    <% if (errors._form) { %>
+      <div class="fs-alert fs-alert--error" role="alert"><%- include('../../partials/icon', { name: 'alert' }) %><span><%= errors._form %></span></div>
+    <% } %>
+
+    <p class="fs-section-title">Plan details</p>
+    <div class="fs-form-grid">
+      <%- field({ name: 'name', label: 'Plan name', required: true, span: 2, placeholder: 'e.g. Gym + Wellness – Quarterly' }) %>
+      <%- field({ name: 'planType', label: 'Duration', type: 'select', required: true, attrs: 'data-plan-type',
+                  options: planTypes.map(function (t) { return { value: t, label: labelize(t) + (planTypeDays[t] ? ' (' + planTypeDays[t] + ' days)' : '') }; }) }) %>
+      <%- field({ name: 'durationDays', label: 'Number of days', type: 'number', attrs: 'min="1" max="1825" step="1"', wrapAttrs: 'data-custom-days', hint: 'Only for custom plans' }) %>
+      <%- field({ name: 'price', label: 'Price', type: 'number', required: true, prefix: '₹', attrs: 'min="0" step="1"' }) %>
+      <%- field({ name: 'accessLevel', label: 'Access level', type: 'select', options: accessLevels }) %>
+    </div>
+
+    <hr class="fs-divider">
+    <p class="fs-section-title">Facilities included <small data-facility-count><%= tickedCount %> selected</small></p>
+    <p class="fs-hint" style="margin:-8px 0 16px">Tick what this plan gives access to. Use the note for any limit or special access, e.g. <em>"Mornings 6–9 AM only"</em>, <em>"4 free hours a month"</em>, <em>"2 sessions a week"</em>.</p>
+    <% if (errors.facilities) { %><p class="fs-field-error" style="margin:-6px 0 14px"><%= errors.facilities %></p><% } %>
+
+    <% if (!facilityGroups.length) { %>
+      <div class="fs-note" style="margin-bottom:18px">No facilities set up yet. <a class="fs-link" href="/admin/facilities/new">Add your facilities</a> (gym floor, sauna, pool, courts…) and they'll appear here.</div>
+    <% } %>
+
+    <div class="fs-facility-picker">
+      <% facilityGroups.forEach(function (g) { const info = FACILITY_CATEGORY_INFO[g.category]; %>
+        <fieldset class="fs-facility-picker__group">
+          <legend><%- include('../../partials/icon', { name: info.icon }) %> <%= info.label %></legend>
+          <% g.items.forEach(function (f) { const on = ticked(f.id); %>
+            <div class="fs-facility-row <%= on ? 'is-on' : '' %>" data-facility-row>
+              <label class="fs-facility-row__check">
+                <input type="checkbox" name="facility_<%= f.id %>" value="1" <%= on ? 'checked' : '' %> data-facility-toggle>
+                <span>
+                  <strong><%= f.name %></strong>
+                  <small class="fs-muted"><%= facilityPrice(f) %><%= f.specs && f.specs.length ? ' · ' + f.specs.slice(0, 2).map(function (s) { return s.value; }).join(' · ') : '' %><%= f.isActive ? '' : ' · hidden facility' %></small>
+                </span>
+              </label>
+              <input class="fs-input fs-facility-row__note" type="text" name="facility_note_<%= f.id %>" maxlength="255"
+                     value="<%= values['facility_note_' + f.id] || '' %>" aria-label="Access note for <%= f.name %>"
+                     placeholder="<%= f.pricingType === 'hourly' ? 'e.g. 4 free hours / month, then ' + facilityPrice(f) : 'Access note (optional), e.g. weekdays only' %>">
+            </div>
+          <% }) %>
+        </fieldset>
+      <% }) %>
+    </div>
+
+    <hr class="fs-divider">
+    <p class="fs-section-title">Extra benefits</p>
+    <div class="fs-form-grid">
+      <%- field({ name: 'features', label: 'Benefits and special access', type: 'textarea', span: 2, rows: 4,
+                  placeholder: 'One per line, e.g.\n3 free nutrition guidance sessions\n1 body composition analysis every month\nFree FitSphere t-shirt\nGuest pass: 2 per month',
+                  hint: 'Anything that is not a facility. One per line. Shown on the plan card and during onboarding.' }) %>
+      <%- field({ name: 'description', label: 'Internal notes', type: 'textarea', span: 2, rows: 2, hint: 'Only staff see this' }) %>
+      <%- field({ name: 'isActive', type: 'checkbox', label: 'On sale (available during onboarding)', span: 2 }) %>
+    </div>
+  </div>
+  <div class="fs-form-actions">
+    <a class="fs-btn fs-btn--ghost" href="/admin/plans">Cancel</a>
+    <button class="fs-btn fs-btn--primary" type="submit"><%= isEdit ? 'Save plan' : 'Create plan' %></button>
+  </div>
+</form>

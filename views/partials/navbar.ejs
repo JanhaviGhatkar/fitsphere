@@ -1,0 +1,13 @@
+<%# Top bar inside the app shell. Expects: area (e.g. "Management"), title %>
+<header class="fs-topbar">
+  <button type="button" class="fs-icon-btn fs-topbar__menu" data-nav-toggle aria-label="Open menu" aria-controls="fs-sidebar">
+    <%- include('icon', { name: 'menu' }) %>
+  </button>
+  <div class="fs-topbar__crumb">
+    <%= area %> <span aria-hidden="true">/</span> <strong><%= locals.title || 'Dashboard' %></strong>
+  </div>
+  <div class="fs-topbar__right">
+    <span class="fs-topbar__date" data-today></span>
+    <span class="fs-avatar" title="<%= currentUser.name || currentUser.email %>"><%= initials(currentUser.name) %></span>
+  </div>
+</header>

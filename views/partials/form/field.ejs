@@ -1,0 +1,66 @@
+<%
+/*
+ * One form field: label + input/select/textarea + hint + error.
+ *   include('../../partials/form/field', { f: { name: 'firstName', label: 'First name', required: true } })
+ *
+ * f.type     text | email | tel | number | date | password | select | textarea | checkbox
+ * f.options  for select: ['a','b'] or [{ value, label, attrs }]
+ * f.value    optional; otherwise taken from `values[name]` of the page
+ * f.span     2 = full width in a 2-column grid
+ * f.attrs    extra raw attributes string, e.g. 'min="0" step="0.1"'
+ * f.hint     small helper text under the field
+ * Errors come from the page's `errors[name]`.
+ */
+const type = f.type || 'text';
+const id = f.id || 'f_' + f.name;
+const pageValues = locals.values || {};
+let value = f.value !== undefined ? f.value : pageValues[f.name];
+// DATE columns arrive as local-midnight Date objects: use local parts (toISOString would shift a day in IST)
+if (value instanceof Date) value = value.getFullYear() + '-' + String(value.getMonth() + 1).padStart(2, '0') + '-' + String(value.getDate()).padStart(2, '0');
+if (type === 'date' && typeof value === 'string') value = value.slice(0, 10);
+if (value === null || value === undefined) value = '';
+// Decimal columns come back as "24000.00": show whole amounts without the .00
+if (type === 'number' && /^-?\d+\.0+$/.test(String(value))) value = String(value).replace(/\.0+$/, '');
+const error = (locals.errors || {})[f.name];
+const describedBy = [f.hint ? id + '_hint' : '', error ? id + '_err' : ''].filter(Boolean).join(' ');
+const common = 'id="' + id + '" name="' + f.name + '"' + (f.required ? ' required' : '') +
+  (error ? ' aria-invalid="true"' : '') + (describedBy ? ' aria-describedby="' + describedBy + '"' : '') +
+  (f.attrs ? ' ' + f.attrs : '');
+const options = (f.options || []).map(function (o) {
+  return typeof o === 'object' ? o : { value: o, label: labelize(o) };
+});
+%>
+<% if (type === 'checkbox') { %>
+<div class="fs-field <%= f.span === 2 ? 'fs-span-2' : '' %> <%= error ? 'has-error' : '' %>">
+  <label class="fs-check fs-check--box" for="<%= id %>">
+    <input type="checkbox" value="1" <%- common %> <%= (value === true || value === '1' || value === 'on' || value === 1) ? 'checked' : '' %>>
+    <span><%- f.labelHtml || f.label %></span>
+  </label>
+  <% if (f.hint) { %><p class="fs-hint" id="<%= id %>_hint"><%= f.hint %></p><% } %>
+  <% if (error) { %><p class="fs-field-error" id="<%= id %>_err"><%= error %></p><% } %>
+</div>
+<% } else { %>
+<div class="fs-field <%= f.span === 2 ? 'fs-span-2' : '' %> <%= error ? 'has-error' : '' %>" <%- f.wrapAttrs || '' %>>
+  <label class="fs-label" for="<%= id %>"><span><%= f.label %><% if (f.required) { %> <i class="fs-req" aria-hidden="true">*</i><% } %></span></label>
+  <% if (type === 'select') { %>
+    <select class="fs-input fs-select" <%- common %>>
+      <option value=""><%= f.placeholder || 'Select…' %></option>
+      <% options.forEach(function (o) { %>
+        <option value="<%= o.value %>" <%= String(o.value) === String(value) ? 'selected' : '' %> <%- o.attrs || '' %>><%= o.label %></option>
+      <% }) %>
+    </select>
+  <% } else if (type === 'textarea') { %>
+    <textarea class="fs-input fs-textarea" rows="<%= f.rows || 3 %>" placeholder="<%= f.placeholder || '' %>" <%- common %>><%= value %></textarea>
+  <% } else if (f.prefix || f.suffix) { %>
+    <div class="fs-affix">
+      <% if (f.prefix) { %><span class="fs-affix__text"><%= f.prefix %></span><% } %>
+      <input class="fs-input" type="<%= type %>" value="<%= value %>" placeholder="<%= f.placeholder || '' %>" <%- common %>>
+      <% if (f.suffix) { %><span class="fs-affix__text"><%= f.suffix %></span><% } %>
+    </div>
+  <% } else { %>
+    <input class="fs-input" type="<%= type %>" value="<%= value %>" placeholder="<%= f.placeholder || '' %>" <%- common %>>
+  <% } %>
+  <% if (f.hint) { %><p class="fs-hint" id="<%= id %>_hint"><%= f.hint %></p><% } %>
+  <% if (error) { %><p class="fs-field-error" id="<%= id %>_err"><%= error %></p><% } %>
+</div>
+<% } %>

@@ -1,0 +1,19 @@
+<%# Expects: result { page, pages, total, limit, items }, base (url), query (current filters) %>
+<% if (result.total > 0) {
+  const from = (result.page - 1) * result.limit + 1;
+  const to = from + result.items.length - 1; %>
+<nav class="fs-pagination" aria-label="Pagination">
+  <span class="fs-muted">Showing <strong><%= from %>–<%= to %></strong> of <strong><%= result.total %></strong></span>
+  <% if (result.pages > 1) { %>
+    <div class="fs-pagination__pages">
+      <% if (result.page > 1) { %>
+        <a class="fs-btn fs-btn--ghost fs-btn--sm" href="<%= pageUrl(base, query, { page: result.page - 1 }) %>">Previous</a>
+      <% } %>
+      <span class="fs-pagination__info">Page <%= result.page %> of <%= result.pages %></span>
+      <% if (result.page < result.pages) { %>
+        <a class="fs-btn fs-btn--ghost fs-btn--sm" href="<%= pageUrl(base, query, { page: result.page + 1 }) %>">Next</a>
+      <% } %>
+    </div>
+  <% } %>
+</nav>
+<% } %>

@@ -1,5 +1,10 @@
 import { EntitySchema } from "typeorm";
-import { DB_TABLES_PREFIX, GENDER } from "../config/constants.js";
+import {
+  ACTIVITY_LEVEL,
+  DB_TABLES_PREFIX,
+  FITNESS_LEVEL,
+  GENDER,
+} from "../config/constants.js";
 
 export const Member = new EntitySchema({
   name: "Member",
@@ -120,6 +125,27 @@ export const Member = new EntitySchema({
       nullable: true,
     },
 
+    activityLevel: {
+      name: "activity_level",
+      type: "enum",
+      enum: Object.values(ACTIVITY_LEVEL),
+      nullable: true,
+    },
+
+    fitnessLevel: {
+      name: "fitness_level",
+      type: "enum",
+      enum: Object.values(FITNESS_LEVEL),
+      nullable: true,
+    },
+
+    // Free text: injuries, conditions, medication the trainer must know about
+    medicalConditions: {
+      name: "medical_conditions",
+      type: "text",
+      nullable: true,
+    },
+
     profileImage: {
       name: "profile_image",
       type: "varchar",
@@ -160,6 +186,18 @@ export const Member = new EntitySchema({
         name: "user_id",
       },
       nullable: false,
+    },
+    // Staff member who onboarded this member
+    onboardedBy: {
+      target: "Management",
+      type: "many-to-one",
+      joinColumn: { name: "onboarded_by" },
+      nullable: true,
+    },
+    subscriptions: {
+      target: "Subscription",
+      type: "one-to-many",
+      inverseSide: "member",
     },
   },
 });

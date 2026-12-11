@@ -112,6 +112,29 @@ export const Management = new EntitySchema({
       nullable: true,
     },
 
+    // Trainer details (left empty for non-trainers)
+    specialization: {
+      type: "varchar",
+      length: 255,
+      nullable: true,
+    },
+
+    experienceYears: {
+      name: "experience_years",
+      type: "int",
+      nullable: true,
+    },
+
+    certifications: {
+      type: "text",
+      nullable: true,
+    },
+
+    bio: {
+      type: "text",
+      nullable: true,
+    },
+
     profileImage: {
       name: "profile_image",
       type: "varchar",

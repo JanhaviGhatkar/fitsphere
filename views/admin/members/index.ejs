@@ -1,0 +1,108 @@
+<%
+  const base = '/admin/members';
+  const statusTabs = [
+    { value: '', label: 'All' },
+    { value: 'active', label: 'Active' },
+    { value: 'expiring', label: 'Expiring soon' },
+    { value: 'expired', label: 'Expired' },
+    { value: 'none', label: 'No plan' },
+    { value: 'inactive', label: 'Deactivated' },
+  ];
+  const hasFilters = query.q || query.status || query.planId || query.trainerId;
+%>
+<div class="fs-page-head">
+  <div>
+    <h1>Members</h1>
+    <p>Everyone who has joined the gym, with their current membership.</p>
+  </div>
+  <div class="fs-page-head__actions">
+    <a class="fs-btn fs-btn--accent" href="/admin/members/new">
+      <%- include('../../partials/icon', { name: 'userPlus' }) %> Onboard member
+    </a>
+  </div>
+</div>
+
+<section class="fs-card">
+  <nav class="fs-chips" aria-label="Membership status">
+    <% statusTabs.forEach(function (t) { %>
+      <a class="fs-chip <%= (query.status || '') === t.value ? 'is-active' : '' %>"
+         href="<%= pageUrl(base, { q: query.q, planId: query.planId, trainerId: query.trainerId }, { status: t.value }) %>"><%= t.label %></a>
+    <% }) %>
+  </nav>
+
+  <form class="fs-toolbar" method="get" action="<%= base %>" role="search">
+    <input type="hidden" name="status" value="<%= query.status || '' %>">
+    <div class="fs-toolbar__search">
+      <%- include('../../partials/icon', { name: 'search' }) %>
+      <input class="fs-input" type="search" name="q" value="<%= query.q || '' %>" placeholder="Search name, phone, email or member ID" aria-label="Search members">
+    </div>
+    <select class="fs-input fs-select" name="planId" aria-label="Plan">
+      <option value="">All plans</option>
+      <% plans.forEach(function (p) { %>
+        <option value="<%= p.id %>" <%= String(query.planId) === String(p.id) ? 'selected' : '' %>><%= p.name %></option>
+      <% }) %>
+    </select>
+    <select class="fs-input fs-select" name="trainerId" aria-label="Trainer">
+      <option value="">All trainers</option>
+      <% trainers.forEach(function (t) { %>
+        <option value="<%= t.id %>" <%= String(query.trainerId) === String(t.id) ? 'selected' : '' %>><%= t.firstName %> <%= t.lastName || '' %></option>
+      <% }) %>
+    </select>
+    <button class="fs-btn fs-btn--primary fs-btn--sm" type="submit">Apply</button>
+    <% if (hasFilters) { %><a class="fs-link" href="<%= base %>">Clear</a><% } %>
+  </form>
+
+  <% if (result.items.length) { %>
+    <div class="fs-table-wrap">
+      <table class="fs-table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th class="fs-hide-sm">Phone</th>
+            <th>Plan</th>
+            <th class="fs-hide-sm">Trainer</th>
+            <th class="fs-hide-sm">Valid till</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% result.items.forEach(function (m) {
+               const name = [m.firstName, m.lastName].filter(Boolean).join(' ');
+               const sub = m.membership;
+               const badge = membershipBadge(sub, m.isActive); %>
+            <tr>
+              <td>
+                <a class="fs-person fs-link-plain" href="/admin/members/<%= m.id %>">
+                  <span class="fs-avatar"><%= initials(name) %></span>
+                  <div><strong><%= name %></strong><small class="fs-code"><%= m.memberCode %></small></div>
+                </a>
+              </td>
+              <td class="fs-hide-sm fs-muted"><%= m.phone %></td>
+              <td>
+                <% if (sub) { %>
+                  <strong><%= sub.plan.name %></strong><br><small class="fs-muted"><%= sub.trainingType.name %></small>
+                <% } else { %><span class="fs-muted">—</span><% } %>
+              </td>
+              <td class="fs-hide-sm fs-muted"><%= sub && sub.personalTrainer ? sub.personalTrainer.firstName + ' ' + (sub.personalTrainer.lastName || '') : '—' %></td>
+              <td class="fs-hide-sm fs-muted"><%= sub ? fmtDate(sub.endDate) : '—' %></td>
+              <td><span class="fs-badge fs-badge--<%= badge.tone %>"><%= badge.label %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <%- include('../../partials/pagination', { result, base, query }) %>
+  <% } else { %>
+    <div class="fs-empty">
+      <div class="fs-empty__icon"><%- include('../../partials/icon', { name: 'users' }) %></div>
+      <% if (hasFilters) { %>
+        <h3>No members match these filters</h3>
+        <p>Try a different search or <a class="fs-link" href="<%= base %>">clear the filters</a>.</p>
+      <% } else { %>
+        <h3>No members yet</h3>
+        <p>Onboard your first member to get started.</p>
+        <p style="margin-top:16px"><a class="fs-btn fs-btn--accent fs-btn--sm" href="/admin/members/new">Onboard member</a></p>
+      <% } %>
+    </div>
+  <% } %>
+</section>

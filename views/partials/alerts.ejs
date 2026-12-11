@@ -1,0 +1,13 @@
+<%# Usage: include('../partials/alerts', { error, success }) %>
+<% if (locals.error) { %>
+  <div class="fs-alert fs-alert--error" role="alert">
+    <%- include('icon', { name: 'alert' }) %>
+    <span><%= error %></span>
+  </div>
+<% } %>
+<% if (locals.success) { %>
+  <div class="fs-alert fs-alert--success" role="status">
+    <%- include('icon', { name: 'checkCircle' }) %>
+    <span><%= success %></span>
+  </div>
+<% } %>

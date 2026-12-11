@@ -1,0 +1,204 @@
+<%
+  const field = (f) => include('../../partials/form/field', { f });
+  const name = [member.firstName, member.lastName].filter(Boolean).join(' ');
+  const badge = membershipBadge(current, member.isActive);
+  const latest = progress[0];
+  const age = ageFrom(member.dob);
+  const canAssignTrainer = current && ['active', 'upcoming'].includes(current.status)
+    && (current.trainingType.requiresTrainer || current.trainingType.allowsTrainer);
+  const running = subscriptions.filter((s) => ['active', 'upcoming'].includes(s.status));
+  const opt = (v) => v ? labelize(v) : '—';
+%>
+<p style="margin-bottom:14px"><a class="fs-link" href="/admin/members">← All members</a></p>
+
+<section class="fs-card">
+  <div class="fs-profile-head">
+    <span class="fs-avatar"><%= initials(name) %></span>
+    <div>
+      <h1><%= name %></h1>
+      <div class="fs-profile-head__meta">
+        <span class="fs-code"><%= member.memberCode %></span>
+        <span class="fs-badge fs-badge--<%= badge.tone %>"><%= badge.label %></span>
+        <span>Joined <%= fmtDate(member.joiningDate || member.createdAt) %></span>
+        <% if (member.user && member.user.mustChangePassword) { %><span class="fs-badge fs-badge--warning">Hasn't signed in yet</span><% } %>
+      </div>
+    </div>
+    <div class="fs-profile-head__actions">
+      <a class="fs-btn fs-btn--ghost fs-btn--sm" href="/admin/members/<%= member.id %>/edit"><%- include('../../partials/icon', { name: 'edit' }) %> Edit</a>
+      <form method="post" action="/admin/members/<%= member.id %>/reset-password" data-busy="Sending…">
+        <button class="fs-btn fs-btn--ghost fs-btn--sm" type="submit" data-confirm="Send <%= name %> a new temporary password by email?"><%- include('../../partials/icon', { name: 'key' }) %> Reset password</button>
+      </form>
+      <form method="post" action="/admin/members/<%= member.id %>/status">
+        <% if (member.isActive) { %>
+          <input type="hidden" name="isActive" value="0">
+          <button class="fs-btn fs-btn--danger fs-btn--sm" type="submit" data-confirm="Deactivate <%= name %>? They won't be able to sign in until reactivated.">Deactivate</button>
+        <% } else { %>
+          <input type="hidden" name="isActive" value="1">
+          <button class="fs-btn fs-btn--primary fs-btn--sm" type="submit">Reactivate</button>
+        <% } %>
+      </form>
+    </div>
+  </div>
+</section>
+
+<div class="fs-grid fs-grid--main">
+  <div class="fs-stack">
+
+    <!-- Current membership -->
+    <section class="fs-card">
+      <div class="fs-card__head">
+        <div><h2>Membership</h2><p>Current plan and training service</p></div>
+      </div>
+      <% if (current) { %>
+        <div class="fs-card__body">
+          <dl class="fs-dl">
+            <dt>Plan</dt><dd><%= current.plan.name %> <span class="fs-muted">(<%= current.plan.durationDays %> days)</span></dd>
+            <% if (current.plan.facilities && current.plan.facilities.length) { %>
+              <dt>Includes</dt>
+              <dd>
+                <% current.plan.facilities.forEach(function (f) { %>
+                  <div><%= f.name %><% if (f.accessNote) { %> <span class="fs-muted" style="font-weight:500">· <%= f.accessNote %></span><% } %></div>
+                <% }) %>
+              </dd>
+            <% } %>
+            <% if (current.plan.features && current.plan.features.length) { %>
+              <dt>Benefits</dt><dd><% current.plan.features.forEach(function (b) { %><div>★ <%= b %></div><% }) %></dd>
+            <% } %>
+            <dt>Training</dt><dd><%= current.trainingType.name %></dd>
+            <dt>Trainer</dt><dd><%= current.personalTrainer ? current.personalTrainer.firstName + ' ' + (current.personalTrainer.lastName || '') : '—' %></dd>
+            <dt>Period</dt><dd><%= fmtDate(current.startDate) %> → <%= fmtDate(current.endDate) %>
+              <% if (current.daysLeft !== null) { %><span class="fs-muted">· <%= current.daysLeft %> days left</span><% } %></dd>
+            <dt>Amount</dt><dd><%= money(current.totalAmount) %>
+              <span class="fs-badge <%= current.paymentStatus === 'paid' ? 'fs-badge--success' : 'fs-badge--warning' %>" style="margin-left:6px"><%= current.paymentStatus === 'paid' ? 'Paid' : 'Payment pending' %></span></dd>
+          </dl>
+        </div>
+      <% } else { %>
+        <div class="fs-empty">
+          <div class="fs-empty__icon"><%- include('../../partials/icon', { name: 'card' }) %></div>
+          <h3>No membership yet</h3>
+          <p>Add a plan below to activate this member.</p>
+        </div>
+      <% } %>
+
+      <% if (canAssignTrainer) { %>
+        <div class="fs-card__body" style="border-top:1px solid var(--fs-border)">
+          <form class="fs-inline-form" method="post" action="/admin/members/<%= member.id %>/trainer" data-busy="Saving…">
+            <%- field({ name: 'trainerId', id: 'assign_trainer', label: 'Assigned trainer', type: 'select',
+                        value: current.personalTrainer ? current.personalTrainer.id : '',
+                        placeholder: current.trainingType.requiresTrainer ? 'Choose a trainer' : 'No trainer',
+                        options: trainers.map(function (t) { return { value: t.id, label: t.firstName + ' ' + (t.lastName || '') }; }) }) %>
+            <button class="fs-btn fs-btn--ghost" type="submit">Save trainer</button>
+          </form>
+        </div>
+      <% } %>
+
+      <% if (member.isActive) { %>
+        <details class="fs-disclosure">
+          <summary class="fs-card__body" style="border-top:1px solid var(--fs-border);padding-top:14px;padding-bottom:14px">
+            <span class="fs-btn fs-btn--accent fs-btn--sm"><%- include('../../partials/icon', { name: 'refresh' }) %> <%= current ? 'Renew / change plan' : 'Add membership' %></span>
+            <% if (running.length) { %><span class="fs-muted" style="margin-left:10px;font-size:13px">Starts the day after <%= fmtDate(running.map((s) => s.endDate).sort().pop()) %> unless you pick a date</span><% } %>
+          </summary>
+          <form class="fs-disclosure__body" method="post" action="/admin/members/<%= member.id %>/renew" data-busy="Saving…">
+            <div class="fs-form-grid">
+              <%- field({ name: 'planId', id: 'renew_plan', label: 'Plan', type: 'select', required: true, value: '',
+                          options: plans.map(function (p) { return { value: p.id, label: p.name + ' · ' + money(p.price) + ' / ' + p.durationDays + ' days' }; }) }) %>
+              <%- field({ name: 'trainingTypeId', id: 'renew_type', label: 'Training type', type: 'select', required: true,
+                          value: current ? current.trainingType.id : '',
+                          options: trainingTypes.map(function (t) { return { value: t.id, label: t.name + (Number(t.monthlyFee) > 0 ? ' · +' + money(t.monthlyFee) + '/month' : ''), attrs: 'data-requires="' + (t.requiresTrainer ? 1 : 0) + '"' }; }) }) %>
+              <%- field({ name: 'trainerId', id: 'renew_trainer', label: 'Trainer', type: 'select', placeholder: 'No trainer',
+                          value: current && current.personalTrainer ? current.personalTrainer.id : '',
+                          hint: 'Needed for personal training',
+                          options: trainers.map(function (t) { return { value: t.id, label: t.firstName + ' ' + (t.lastName || '') }; }) }) %>
+              <%- field({ name: 'startDate', id: 'renew_start', label: 'Start date', type: 'date', value: '', hint: running.length ? 'Leave empty to start right after the current membership' : 'Leave empty to start today' }) %>
+              <%- field({ name: 'discount', id: 'renew_discount', label: 'Discount', type: 'number', prefix: '₹', value: '', attrs: 'min="0" step="1"' }) %>
+              <%- field({ name: 'paymentReceived', id: 'renew_paid', label: 'Payment received now', type: 'checkbox', value: '' }) %>
+              <%- field({ name: 'notes', id: 'renew_notes', label: 'Notes', type: 'textarea', rows: 2, span: 2, value: '' }) %>
+            </div>
+            <div style="display:flex;justify-content:flex-end;padding-bottom:18px">
+              <button class="fs-btn fs-btn--primary" type="submit">Save membership</button>
+            </div>
+          </form>
+        </details>
+      <% } %>
+    </section>
+
+    <!-- History -->
+    <section class="fs-card">
+      <div class="fs-card__head"><div><h2>Membership history</h2><p>Every plan this member has bought</p></div></div>
+      <% if (subscriptions.length) { %>
+        <div class="fs-table-wrap">
+          <table class="fs-table">
+            <thead><tr><th>Plan</th><th class="fs-hide-sm">Training</th><th>Period</th><th class="fs-num">Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <% subscriptions.forEach(function (s) { const b = membershipBadge(s, true); %>
+                <tr>
+                  <td><strong><%= s.plan.name %></strong></td>
+                  <td class="fs-hide-sm fs-muted"><%= s.trainingType.name %></td>
+                  <td class="fs-muted"><%= fmtDate(s.startDate) %> → <%= fmtDate(s.endDate) %></td>
+                  <td class="fs-num"><%= money(s.totalAmount) %><br><small class="fs-muted"><%= s.paymentStatus === 'paid' ? 'Paid' : 'Pending' %></small></td>
+                  <td><span class="fs-badge fs-badge--<%= b.tone %>"><%= b.label %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="fs-card__body fs-muted">No memberships yet.</div>
+      <% } %>
+    </section>
+  </div>
+
+  <div class="fs-stack">
+    <section class="fs-card">
+      <div class="fs-card__head"><h2>Contact</h2></div>
+      <div class="fs-card__body">
+        <dl class="fs-dl">
+          <dt>Mobile</dt><dd><%= member.phone %></dd>
+          <dt>Email</dt><dd><%= member.email %></dd>
+          <dt>Gender / age</dt><dd><%= [member.gender ? labelize(member.gender) : '', age !== null ? age + ' yrs' : ''].filter(Boolean).join(' · ') || '—' %></dd>
+          <dt>Address</dt><dd><%= [member.addressLine1, member.addressLine2, member.city, member.state, member.pincode].filter(Boolean).join(', ') || '—' %></dd>
+          <dt>Emergency</dt><dd><%= [member.emergencyContactName, member.emergencyContactPhone].filter(Boolean).join(' · ') || '—' %></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="fs-card">
+      <div class="fs-card__head"><h2>Health & fitness</h2></div>
+      <div class="fs-card__body">
+        <dl class="fs-dl">
+          <dt>Goal</dt><dd><%= member.fitnessGoal || '—' %></dd>
+          <dt>Fitness level</dt><dd><%= opt(member.fitnessLevel) %></dd>
+          <dt>Daily activity</dt><dd><%= opt(member.activityLevel) %></dd>
+        </dl>
+        <p class="fs-section-title" style="margin-top:16px">Medical notes</p>
+        <% if (member.medicalConditions) { %><div class="fs-note"><%= member.medicalConditions %></div>
+        <% } else { %><p class="fs-muted">None declared.</p><% } %>
+      </div>
+    </section>
+
+    <section class="fs-card">
+      <div class="fs-card__head"><div><h2>Latest measurements</h2><p><%= latest ? fmtDate(latest.recordedAt) : 'Not recorded yet' %></p></div></div>
+      <% if (latest) { %>
+        <div class="fs-card__body">
+          <dl class="fs-dl">
+            <dt>Height</dt><dd><%= Number(latest.height) %> cm</dd>
+            <dt>Weight</dt><dd><%= Number(latest.weight) %> kg</dd>
+            <dt>BMI</dt><dd><%= latest.bmi ? Number(latest.bmi).toFixed(1) : '—' %></dd>
+            <dt>Body fat</dt><dd><%= latest.bodyFatPercentage ? Number(latest.bodyFatPercentage) + '%' : '—' %></dd>
+            <dt>Chest / waist / hips</dt><dd><%= [latest.chest, latest.waist, latest.hips].map(function (v) { return v ? Number(v) : '–'; }).join(' / ') %> cm</dd>
+          </dl>
+        </div>
+      <% } %>
+    </section>
+
+    <section class="fs-card">
+      <div class="fs-card__head"><h2>Account</h2></div>
+      <div class="fs-card__body">
+        <dl class="fs-dl">
+          <dt>Last sign-in</dt><dd><%= member.user && member.user.lastLoginAt ? fmtDate(member.user.lastLoginAt) : 'Never' %></dd>
+          <dt>Onboarded by</dt><dd><%= member.onboardedBy ? member.onboardedBy.firstName + ' ' + (member.onboardedBy.lastName || '') : '—' %></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<%
+const menu = [
+  { section: 'Overview', items: [
+    { label: 'Dashboard', href: '/client/dashboard', icon: 'dashboard' },
+  ]},
+  { section: 'My Fitness', items: [
+    { label: 'Workouts', href: '/client/workouts', icon: 'dumbbell', soon: true },
+    { label: 'Nutrition', href: '/client/nutrition', icon: 'apple', soon: true },
+    { label: 'Progress', href: '/client/progress', icon: 'trend', soon: true },
+    { label: 'Attendance', href: '/client/attendance', icon: 'calendar', soon: true },
+    { label: 'AI Suggestions', href: '/client/suggestions', icon: 'sparkles', soon: true },
+  ]},
+  { section: 'Account', items: [
+    { label: 'Membership', href: '/client/membership', icon: 'card', soon: true },
+  ]},
+];
+%><%- include('../partials/shell', { menu, area: 'Member' }) %>

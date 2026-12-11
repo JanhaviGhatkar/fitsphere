@@ -1,0 +1,23 @@
+<% const field = (f) => include('../../partials/form/field', { f }); %>
+<p style="margin-bottom:14px"><a class="fs-link" href="/admin/plans#training-types">← Plans & training types</a></p>
+<div class="fs-page-head">
+  <div>
+    <h1>Edit training type</h1>
+    <p>Trainer rule: <strong><%= type.requiresTrainer ? 'a trainer must be assigned' : type.allowsTrainer ? 'a trainer can be assigned' : 'no trainer' %></strong>. This is fixed for each type.</p>
+  </div>
+</div>
+
+<form class="fs-card" method="post" action="/admin/plans/training-types/<%= type.id %>/edit" novalidate data-busy="Saving…">
+  <div class="fs-card__body">
+    <div class="fs-form-grid">
+      <%- field({ name: 'name', label: 'Name', required: true }) %>
+      <%- field({ name: 'monthlyFee', label: 'Monthly fee', type: 'number', required: true, prefix: '₹', attrs: 'min="0" step="1"', hint: '0 = included in the plan price' }) %>
+      <%- field({ name: 'description', label: 'Description', type: 'textarea', span: 2, rows: 2, hint: 'Shown on the onboarding screen' }) %>
+      <%- field({ name: 'isActive', type: 'checkbox', label: 'Offered to new members', span: 2 }) %>
+    </div>
+  </div>
+  <div class="fs-form-actions">
+    <a class="fs-btn fs-btn--ghost" href="/admin/plans#training-types">Cancel</a>
+    <button class="fs-btn fs-btn--primary" type="submit">Save</button>
+  </div>
+</form>

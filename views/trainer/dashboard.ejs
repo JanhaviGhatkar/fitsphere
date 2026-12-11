@@ -1,0 +1,42 @@
+<% const firstName = (currentUser.name || '').split(' ')[0] || 'Coach'; %>
+<div class="fs-banner">
+  <div>
+    <h2>Welcome, <%= firstName %></h2>
+    <p>Your clients, plans and progress reviews will all live here.</p>
+  </div>
+</div>
+
+<section class="fs-grid fs-grid--3">
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Assigned clients</span>
+      <span class="fs-stat__icon fs-stat__icon--lime"><%- include('../partials/icon', { name: 'users' }) %></span>
+    </div>
+    <div class="fs-stat__value">&mdash;</div>
+    <div class="fs-stat__meta">Client assignment arrives with training types</div>
+  </article>
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Active workout plans</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'dumbbell' }) %></span>
+    </div>
+    <div class="fs-stat__value">&mdash;</div>
+    <div class="fs-stat__meta">Workout builder coming in Phase 2</div>
+  </article>
+  <article class="fs-card fs-stat">
+    <div class="fs-stat__top">
+      <span class="fs-stat__label">Check-ins today</span>
+      <span class="fs-stat__icon"><%- include('../partials/icon', { name: 'calendar' }) %></span>
+    </div>
+    <div class="fs-stat__value">&mdash;</div>
+    <div class="fs-stat__meta">Shown once attendance is live</div>
+  </article>
+</section>
+
+<article class="fs-card" style="margin-top:20px">
+  <div class="fs-empty">
+    <div class="fs-empty__icon"><%- include('../partials/icon', { name: 'activity' }) %></div>
+    <h3>No clients assigned yet</h3>
+    <p>When management assigns members to you, they'll appear here with attendance and progress at a glance.</p>
+  </div>
+</article>

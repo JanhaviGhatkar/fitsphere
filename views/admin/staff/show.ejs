@@ -1,0 +1,95 @@
+<%
+  const s = staffMember;
+  const name = [s.firstName, s.lastName].filter(Boolean).join(' ');
+  const isTrainer = s.role.name === 'TRAINER';
+  const per = { monthly: 'month', daily: 'day', hourly: 'hour' };
+%>
+<p style="margin-bottom:14px"><a class="fs-link" href="/admin/staff">← All staff</a></p>
+
+<section class="fs-card">
+  <div class="fs-profile-head">
+    <span class="fs-avatar"><%= initials(name) %></span>
+    <div>
+      <h1><%= name %></h1>
+      <div class="fs-profile-head__meta">
+        <span class="fs-code"><%= s.employeeCode %></span>
+        <span class="fs-badge <%= isTrainer ? 'fs-badge--lime' : 'fs-badge--muted' %>"><%= roleLabel(s.role.name) %></span>
+        <% if (!s.isActive) { %><span class="fs-badge fs-badge--muted">Deactivated</span>
+        <% } else if (s.user.mustChangePassword) { %><span class="fs-badge fs-badge--warning">Hasn't signed in yet</span>
+        <% } else { %><span class="fs-badge fs-badge--success">Active</span><% } %>
+        <% if (isSelf) { %><span class="fs-muted">This is you</span><% } %>
+      </div>
+    </div>
+    <% if (canManage) { %>
+      <div class="fs-profile-head__actions">
+        <a class="fs-btn fs-btn--ghost fs-btn--sm" href="/admin/staff/<%= s.id %>/edit"><%- include('../../partials/icon', { name: 'edit' }) %> Edit</a>
+        <% if (!isSelf) { %>
+          <form method="post" action="/admin/staff/<%= s.id %>/reset-password" data-busy="Sending…">
+            <button class="fs-btn fs-btn--ghost fs-btn--sm" type="submit" data-confirm="Send <%= name %> a new temporary password by email?"><%- include('../../partials/icon', { name: 'key' }) %> Reset password</button>
+          </form>
+          <form method="post" action="/admin/staff/<%= s.id %>/status">
+            <% if (s.isActive) { %>
+              <input type="hidden" name="isActive" value="0">
+              <button class="fs-btn fs-btn--danger fs-btn--sm" type="submit" data-confirm="Deactivate <%= name %>? They won't be able to sign in.">Deactivate</button>
+            <% } else { %>
+              <input type="hidden" name="isActive" value="1">
+              <button class="fs-btn fs-btn--primary fs-btn--sm" type="submit">Reactivate</button>
+            <% } %>
+          </form>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<div class="fs-grid fs-grid--main">
+  <div class="fs-stack">
+    <% if (isTrainer) { %>
+      <section class="fs-card">
+        <div class="fs-card__head"><h2>Trainer profile</h2></div>
+        <div class="fs-card__body">
+          <dl class="fs-dl">
+            <dt>Specialization</dt><dd><%= s.specialization || '—' %></dd>
+            <dt>Experience</dt><dd><%= s.experienceYears !== null && s.experienceYears !== undefined ? s.experienceYears + ' years' : '—' %></dd>
+            <dt>Certifications</dt><dd style="white-space:pre-wrap"><%= s.certifications || '—' %></dd>
+            <dt>Bio</dt><dd style="white-space:pre-wrap;font-weight:500"><%= s.bio || '—' %></dd>
+          </dl>
+          <p style="margin-top:16px"><a class="fs-link" href="/admin/members?trainerId=<%= s.id %>">See members assigned to <%= s.firstName %> →</a></p>
+        </div>
+      </section>
+    <% } %>
+    <section class="fs-card">
+      <div class="fs-card__head"><h2>Employment</h2></div>
+      <div class="fs-card__body">
+        <dl class="fs-dl">
+          <dt>Role</dt><dd><%= roleLabel(s.role.name) %></dd>
+          <dt>Joined</dt><dd><%= fmtDate(s.joiningDate || s.createdAt) %></dd>
+          <dt>Salary</dt><dd><%= s.salaryAmount ? money(s.salaryAmount) + (s.salaryType ? ' / ' + per[s.salaryType] : '') : '—' %></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="fs-stack">
+    <section class="fs-card">
+      <div class="fs-card__head"><h2>Contact</h2></div>
+      <div class="fs-card__body">
+        <dl class="fs-dl">
+          <dt>Mobile</dt><dd><%= s.phone %></dd>
+          <dt>Email</dt><dd><%= s.email %></dd>
+          <dt>Gender / age</dt><dd><%= [s.gender ? labelize(s.gender) : '', ageFrom(s.dob) !== null ? ageFrom(s.dob) + ' yrs' : ''].filter(Boolean).join(' · ') || '—' %></dd>
+          <dt>Address</dt><dd><%= [s.addressLine1, s.city, s.state, s.pincode].filter(Boolean).join(', ') || '—' %></dd>
+        </dl>
+      </div>
+    </section>
+    <section class="fs-card">
+      <div class="fs-card__head"><h2>Account</h2></div>
+      <div class="fs-card__body">
+        <dl class="fs-dl">
+          <dt>Last sign-in</dt><dd><%= s.user.lastLoginAt ? fmtDate(s.user.lastLoginAt) : 'Never' %></dd>
+          <dt>Password set</dt><dd><%= s.user.passwordChangedAt ? fmtDate(s.user.passwordChangedAt) : 'Not yet' %></dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+</div>

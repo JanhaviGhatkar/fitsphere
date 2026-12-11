@@ -1,0 +1,84 @@
+<div class="fs-page-head">
+  <div>
+    <h1>Membership Plans</h1>
+    <p>What members can buy, and the training services added on top. Plans are built from your <a class="fs-link" href="/admin/facilities">facilities</a>.</p>
+  </div>
+  <% if (canManage) { %>
+    <div class="fs-page-head__actions">
+      <a class="fs-btn fs-btn--accent" href="/admin/plans/new"><%- include('../../partials/icon', { name: 'plus' }) %> New plan</a>
+    </div>
+  <% } %>
+</div>
+
+<section class="fs-card">
+  <div class="fs-card__head">
+    <div><h2>Plans</h2><p>Changing a price affects new sales only. Existing memberships keep their price.</p></div>
+  </div>
+  <% if (plans.length) { %>
+    <div class="fs-plan-grid">
+      <% plans.forEach(function (p) { %>
+        <article class="fs-plan <%= p.isActive ? '' : 'is-inactive' %>">
+          <div class="fs-plan__top">
+            <h3><%= p.name %></h3>
+            <span class="fs-badge <%= p.isActive ? 'fs-badge--success' : 'fs-badge--muted' %>"><%= p.isActive ? 'On sale' : 'Hidden' %></span>
+          </div>
+          <div class="fs-plan__price"><%= money(p.price) %> <small>/ <%= p.durationDays %> days</small></div>
+          <p class="fs-muted" style="font-size:13px;margin-top:4px"><%= labelize(p.planType) %> · <%= labelize(p.accessLevel) %> access</p>
+          <% if (p.facilities && p.facilities.length) { %>
+            <p class="fs-plan__label">Facilities</p>
+            <ul class="fs-plan__facilities">
+              <% p.facilities.forEach(function (f) { %>
+                <li><span><%= f.name %></span><% if (f.accessNote) { %><small><%= f.accessNote %></small><% } %></li>
+              <% }) %>
+            </ul>
+          <% } %>
+          <% if (p.features && p.features.length) { %>
+            <p class="fs-plan__label">Benefits</p>
+            <ul class="fs-plan__benefits"><% p.features.forEach(function (f) { %><li><%= f %></li><% }) %></ul>
+          <% } %>
+          <% if ((!p.facilities || !p.facilities.length) && (!p.features || !p.features.length)) { %>
+            <p class="fs-muted" style="font-size:13px;margin-top:12px">No facilities or benefits listed yet.</p>
+          <% } %>
+          <% if (canManage) { %>
+            <div class="fs-plan__actions">
+              <a class="fs-btn fs-btn--ghost fs-btn--sm" href="/admin/plans/<%= p.id %>/edit">Edit</a>
+              <form method="post" action="/admin/plans/<%= p.id %>/status">
+                <input type="hidden" name="isActive" value="<%= p.isActive ? 0 : 1 %>">
+                <button class="fs-btn fs-btn--ghost fs-btn--sm" type="submit"
+                  <% if (p.isActive) { %>data-confirm="Hide &quot;<%= p.name %>&quot; from onboarding? Existing members keep it."<% } %>><%= p.isActive ? 'Hide' : 'Put on sale' %></button>
+              </form>
+            </div>
+          <% } %>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="fs-empty">
+      <div class="fs-empty__icon"><%- include('../../partials/icon', { name: 'card' }) %></div>
+      <h3>No plans yet</h3>
+      <p>Create at least one plan before onboarding members.</p>
+    </div>
+  <% } %>
+</section>
+
+<section class="fs-card" id="training-types">
+  <div class="fs-card__head">
+    <div><h2>Training types</h2><p>Optional services sold with a plan. The fee is charged per month of the plan.</p></div>
+  </div>
+  <div class="fs-table-wrap">
+    <table class="fs-table">
+      <thead><tr><th>Service</th><th class="fs-hide-sm">Trainer</th><th class="fs-num">Monthly fee</th><th>Status</th><% if (canManage) { %><th></th><% } %></tr></thead>
+      <tbody>
+        <% trainingTypes.forEach(function (t) { %>
+          <tr>
+            <td><strong><%= t.name %></strong><br><small class="fs-muted"><%= t.description || '' %></small></td>
+            <td class="fs-hide-sm fs-muted"><%= t.requiresTrainer ? 'Required' : t.allowsTrainer ? 'Optional' : 'None' %></td>
+            <td class="fs-num"><%= Number(t.monthlyFee) > 0 ? money(t.monthlyFee) : 'Included' %></td>
+            <td><span class="fs-badge <%= t.isActive ? 'fs-badge--success' : 'fs-badge--muted' %>"><%= t.isActive ? 'Offered' : 'Not offered' %></span></td>
+            <% if (canManage) { %><td class="fs-num"><a class="fs-link" href="/admin/plans/training-types/<%= t.id %>/edit">Edit</a></td><% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

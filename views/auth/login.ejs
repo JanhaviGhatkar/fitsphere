@@ -1,0 +1,158 @@
+<%
+  // State from controllers/web/auth.controller.js -> renderLogin()
+  const isOtp = method === 'otp';
+  const otpVerify = isOtp && step === 'verify';
+%><!doctype html>
+<html lang="en">
+<head>
+  <%- include('../partials/head') %>
+</head>
+<body>
+  <main class="fs-auth">
+
+    <!-- Brand panel -->
+    <section class="fs-auth__brand" aria-hidden="true">
+      <%- include('../partials/logo', { variant: 'light', href: '/' }) %>
+
+      <div class="fs-auth__pitch">
+        <span class="fs-auth__eyebrow"><i></i> Fitness Intelligence Platform</span>
+        <h1>Run your gym.<br>Grow every <em>member.</em></h1>
+        <p>Memberships, attendance, workouts, nutrition and business analytics, with smart recommendations built in.</p>
+
+        <ul class="fs-auth__features">
+          <li><span><%- include('../partials/icon', { name: 'chart' }) %></span> Revenue and retention insights for management</li>
+          <li><span><%- include('../partials/icon', { name: 'dumbbell' }) %></span> Workout and diet planning for trainers</li>
+          <li><span><%- include('../partials/icon', { name: 'trend' }) %></span> Progress tracking and AI guidance for members</li>
+        </ul>
+      </div>
+
+      <p class="fs-auth__foot">&copy; <%= new Date().getFullYear() %> <%= appName %>. All rights reserved.</p>
+    </section>
+
+    <!-- Form panel -->
+    <section class="fs-auth__form">
+      <div class="fs-auth__card">
+        <div class="fs-auth__mobile-logo">
+          <%- include('../partials/logo', { variant: 'dark', href: '/' }) %>
+        </div>
+
+        <h2><%= otpVerify ? 'Enter your code' : 'Welcome back' %></h2>
+        <p>
+          <% if (otpVerify) { %>
+            Check <strong><%= sentTo || 'your email or phone' %></strong> for the <%= otpLength %>-digit code.
+          <% } else { %>
+            Sign in to your <%= appName %> account to continue.
+          <% } %>
+        </p>
+
+        <% if (!otpVerify) { %>
+          <nav class="fs-tabs" aria-label="Sign-in method">
+            <a href="/login<%= next ? '?next=' + encodeURIComponent(next) : '' %>"
+               class="fs-tabs__tab <%= !isOtp ? 'is-active' : '' %>" <%- !isOtp ? 'aria-current="page"' : '' %>>
+              <%- include('../partials/icon', { name: 'lock' }) %> Password
+            </a>
+            <a href="/login?method=otp<%= next ? '&next=' + encodeURIComponent(next) : '' %>"
+               class="fs-tabs__tab <%= isOtp ? 'is-active' : '' %>" <%- isOtp ? 'aria-current="page"' : '' %>>
+              <%- include('../partials/icon', { name: 'message' }) %> One-time code
+            </a>
+          </nav>
+        <% } %>
+
+        <%- include('../partials/alerts', { error, success }) %>
+
+        <% if (!isOtp) { %>
+          <!-- ===== Password login ===== -->
+          <form method="post" action="/login" data-busy="Signing in…" novalidate>
+            <input type="hidden" name="next" value="<%= next %>">
+
+            <div class="fs-field">
+              <label class="fs-label" for="identifier">Email or mobile number</label>
+              <input class="fs-input" type="text" id="identifier" name="identifier" value="<%= identifier %>"
+                     placeholder="you@example.com or 98765 43210" autocomplete="username"
+                     inputmode="email" required <%= identifier ? '' : 'autofocus' %>>
+            </div>
+
+            <div class="fs-field">
+              <label class="fs-label" for="password">Password</label>
+              <div class="fs-input-wrap">
+                <input class="fs-input" type="password" id="password" name="password"
+                       placeholder="Enter your password" autocomplete="current-password"
+                       required <%= identifier ? 'autofocus' : '' %>>
+                <button type="button" class="fs-input-toggle" data-toggle-password="password"
+                        aria-label="Show password" aria-pressed="false">
+                  <%- include('../partials/icon', { name: 'eye' }) %>
+                </button>
+              </div>
+            </div>
+
+            <div class="fs-auth__row">
+              <label class="fs-check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
+              <a class="fs-link" href="/login?method=otp">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="fs-btn fs-btn--primary fs-btn--block">Sign in</button>
+          </form>
+
+        <% } else if (!otpVerify) { %>
+          <!-- ===== OTP step 1: ask for email / phone ===== -->
+          <form method="post" action="/login/otp/send" data-busy="Sending code…" novalidate>
+            <input type="hidden" name="next" value="<%= next %>">
+
+            <div class="fs-field">
+              <label class="fs-label" for="identifier">Email or mobile number</label>
+              <input class="fs-input" type="text" id="identifier" name="identifier" value="<%= identifier %>"
+                     placeholder="you@example.com or 98765 43210" autocomplete="username" required autofocus>
+              <p class="fs-hint">We'll send a <%= otpLength %>-digit code. No password needed.</p>
+            </div>
+
+            <button type="submit" class="fs-btn fs-btn--primary fs-btn--block">Send code</button>
+          </form>
+
+        <% } else { %>
+          <!-- ===== OTP step 2: enter the code ===== -->
+          <form method="post" action="/login/otp/verify" data-busy="Verifying…" novalidate>
+            <input type="hidden" name="identifier" value="<%= identifier %>">
+            <input type="hidden" name="sentTo" value="<%= sentTo || '' %>">
+            <input type="hidden" name="next" value="<%= next %>">
+
+            <div class="fs-field">
+              <label class="fs-label" for="code">Verification code</label>
+              <input class="fs-input fs-input--otp" type="text" id="code" name="code"
+                     inputmode="numeric" autocomplete="one-time-code" pattern="\d{<%= otpLength %>}"
+                     maxlength="<%= otpLength %>" placeholder="<%= '•'.repeat(otpLength) %>"
+                     data-otp-input required autofocus>
+            </div>
+
+            <div class="fs-auth__row">
+              <label class="fs-check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
+            </div>
+
+            <button type="submit" class="fs-btn fs-btn--primary fs-btn--block">Verify &amp; sign in</button>
+          </form>
+
+          <div class="fs-otp-actions">
+            <form method="post" action="/login/otp/send" data-busy="Sending…">
+              <input type="hidden" name="identifier" value="<%= identifier %>">
+              <input type="hidden" name="next" value="<%= next %>">
+              <input type="hidden" name="resend" value="1">
+              <button type="submit" class="fs-link-btn" data-resend-in="<%= resendInSec %>">Resend code</button>
+            </form>
+            <a class="fs-link" href="/login?method=otp">Use a different email or number</a>
+          </div>
+        <% } %>
+
+        <div class="fs-auth__help">
+          One sign-in for every role. Can't access your email or phone? Ask your gym admin.
+          <div class="fs-auth__roles">
+            <span class="fs-pill">Management</span>
+            <span class="fs-pill">Trainer</span>
+            <span class="fs-pill">Member</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
